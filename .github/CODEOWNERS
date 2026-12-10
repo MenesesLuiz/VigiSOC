@@ -1,0 +1,14 @@
+# Who must approve changes, per folder (enforced by the `main` ruleset).
+
+*                 @MenesesLuiz
+
+# Infra: IAM, KMS (buyer wallet), Cognito.
+/infra/           @MenesesLuiz
+
+# Payment path: spend cap, pre-signing validation, KMS signer.
+/buyer/           @MenesesLuiz
+
+# The pipeline itself is attack surface: workflows, rules and exceptions.
+/.github/         @MenesesLuiz
+/.semgrep/        @MenesesLuiz
+/.pre-commit-config.yaml @MenesesLuiz
