@@ -1,0 +1,32 @@
+# Regras do VigiSOC: a carteira do buyer assina só pelo AWS KMS.
+# O enunciado proíbe a chave privada em variáveis de ambiente em texto claro, arquivos, Git, prompts e logs.
+rules:
+  - id: wallet-raw-private-key
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Conta criada a partir de chave privada ou frase-semente. A carteira do buyer assina pelo
+      KMS (ECC_SECG_P256K1); nenhuma chave privada existe no código, no ambiente ou em arquivos.
+    metadata:
+      category: security
+      cwe: 'CWE-798: Use of Hard-coded Credentials'
+    pattern-either:
+      - pattern: privateKeyToAccount(...)
+      - pattern: mnemonicToAccount(...)
+      - pattern: generatePrivateKey(...)
+      - pattern: new Wallet(...)
+
+  - id: wallet-private-key-from-env
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Segredo de carteira lido de variável de ambiente. Use a chave KMS (só a role de pagamento
+      tem kms:Sign).
+    metadata:
+      category: security
+      cwe: 'CWE-526: Exposure of Sensitive Information Through Environmental Variables'
+    patterns:
+      - pattern: process.env.$VAR
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (?i).*(private_?key|mnemonic|seed_?phrase).*
