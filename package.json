@@ -19,12 +19,22 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run synth"
   },
   "dependencies": {
+    "@aws-sdk/client-kms": "3.1186.0",
+    "@aws-sdk/credential-providers": "3.1186.0",
+    "@hono/node-server": "2.1.11",
+    "@x402/core": "2.33.0",
+    "@x402/evm": "2.33.0",
+    "@x402/fetch": "2.33.0",
+    "@x402/hono": "2.33.0",
     "aws-cdk-lib": "2.278.0",
     "cdk-nag": "3.1.0",
-    "constructs": "10.8.1"
+    "constructs": "10.8.1",
+    "hono": "4.13.24",
+    "viem": "2.58.10"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@noble/curves": "1.9.7",
     "@types/node": "24.19.4",
     "@vitest/coverage-v8": "5.1.2",
     "aws-cdk": "2.1149.0",
