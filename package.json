@@ -19,7 +19,9 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run synth",
     "carteira": "tsx scripts/carteira.ts",
     "seller:local": "tsx scripts/seller-local.ts",
-    "primeira-compra": "tsx scripts/primeira-compra.ts"
+    "primeira-compra": "tsx scripts/primeira-compra.ts",
+    "teto": "tsx scripts/teto.ts",
+    "cenario-teto": "tsx scripts/cenario-teto.ts"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.1186.0",
