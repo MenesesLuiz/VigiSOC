@@ -10,11 +10,17 @@ if (typeof modelId !== 'string' || modelId.length === 0) {
   throw new Error('Missing context value "modelId" (see cdk.json)');
 }
 
-const operatorRoleArn: unknown = app.node.tryGetContext('operatorRoleArn');
+// Operator of the CLI, passed at deploy time (`-c operatorRoleArn=... -c operatorUserId=...`).
+const roleArn: unknown = app.node.tryGetContext('operatorRoleArn');
+const userId: unknown = app.node.tryGetContext('operatorUserId');
+const operator =
+  typeof roleArn === 'string' && roleArn && typeof userId === 'string' && userId
+    ? { roleArn, userId }
+    : undefined;
 
 new VigiSocStack(app, 'VigiSoc', {
   modelId,
-  ...(typeof operatorRoleArn === 'string' && operatorRoleArn.length > 0 && { operatorRoleArn }),
+  ...(operator && { operator }),
   env: {
     ...(process.env.CDK_DEFAULT_ACCOUNT && { account: process.env.CDK_DEFAULT_ACCOUNT }),
     ...(process.env.CDK_DEFAULT_REGION && { region: process.env.CDK_DEFAULT_REGION }),

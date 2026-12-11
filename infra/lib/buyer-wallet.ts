@@ -3,12 +3,19 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import { Construct } from 'constructs';
 
+/**
+ * The one person allowed to assume the payment role from a terminal, so the CLI can sign.
+ * The SSO role is shared by the whole class, so the trust is pinned to one session (`aws:userid`).
+ * Every AssumeRole and every kms:Sign lands in CloudTrail.
+ */
+export interface Operator {
+  readonly roleArn: string;
+  /** `aws:userid` of the operator's SSO session: `<role id>:<session name>`. */
+  readonly userId: string;
+}
+
 export interface BuyerWalletProps {
-  /**
-   * IAM role that may assume the payment role from a terminal (the operator's SSO role), so the
-   * CLI can sign. Every AssumeRole and every kms:Sign lands in CloudTrail.
-   */
-  readonly operatorRoleArn?: string;
+  readonly operator?: Operator;
 }
 
 /**
@@ -22,14 +29,20 @@ export class BuyerWallet extends Construct {
   constructor(scope: Construct, id: string, props: BuyerWalletProps = {}) {
     super(scope, id);
 
-    const principals: iam.IPrincipal[] = [new iam.ServicePrincipal('lambda.amazonaws.com')];
-    if (props.operatorRoleArn) principals.push(new iam.ArnPrincipal(props.operatorRoleArn));
-
     this.paymentRole = new iam.Role(this, 'PaymentRole', {
-      assumedBy: new iam.CompositePrincipal(...principals),
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
       description: 'VigiSOC buyer: the only principal allowed to sign payments with the wallet key',
       maxSessionDuration: Duration.hours(1),
     });
+    if (props.operator) {
+      this.paymentRole.assumeRolePolicy?.addStatements(
+        new iam.PolicyStatement({
+          actions: ['sts:AssumeRole'],
+          principals: [new iam.ArnPrincipal(props.operator.roleArn)],
+          conditions: { StringEquals: { 'aws:userid': props.operator.userId } },
+        }),
+      );
+    }
 
     this.key = new kms.Key(this, 'Key', {
       alias: 'alias/vigisoc-buyer',
