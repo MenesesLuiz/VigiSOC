@@ -2,6 +2,7 @@ import type { FacilitatorClient, RouteConfig } from '@x402/core/server';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { paymentMiddleware, x402ResourceServer } from '@x402/hono';
 import { Hono } from 'hono';
+import { EXPLORACAO, FEED, VEREDITOS } from './dados.js';
 
 export const NETWORK = 'eip155:84532' as const; // Base Sepolia (CAIP-2)
 
@@ -57,19 +58,32 @@ export function createSellerApp({ payTo, facilitator }: SellerConfig): Hono {
   app.get('/ofertas', (c) => c.json({ rede: NETWORK, ofertas: OFERTAS }));
   app.use(paymentMiddleware(routes, server));
 
-  // shortcut: placeholder data until step 2 brings the fictitious fixtures per indicator.
-  app.get('/feed-aberto/reputacao', (c) =>
-    c.json({
-      indicador: c.req.query('indicador'),
-      reputacao: 'desconhecida',
+  return registrarDados(app);
+}
+
+/** The paid data handlers (behind the payment middleware in `createSellerApp`). */
+export function registrarDados(app: Hono): Hono {
+  // Unknown keys still cost the price: the free catalog states each offer's coverage.
+  app.get('/feed-aberto/reputacao', (c) => {
+    const indicador = c.req.query('indicador') ?? '';
+    return c.json({
+      indicador,
+      ...(FEED[indicador] ?? { reputacao: 'nao_encontrado' }),
       ficticio: true,
-    }),
-  );
-  app.post('/threat-intel/veredito', (c) =>
-    c.json({ veredito: 'indeterminado', confianca: 0, ficticio: true }),
-  );
-  app.get('/vulnerabilidades/exploracao', (c) =>
-    c.json({ vulnerabilidade: c.req.query('id'), exploracaoAtiva: false, ficticio: true }),
-  );
+    });
+  });
+  app.post('/threat-intel/veredito', async (c) => {
+    const body = await c.req.json<{ indicador?: string }>().catch(() => null);
+    const indicador = body?.indicador ?? '';
+    return c.json({
+      indicador,
+      ...(VEREDITOS[indicador] ?? { veredito: 'sem_dados' }),
+      ficticio: true,
+    });
+  });
+  app.get('/vulnerabilidades/exploracao', (c) => {
+    const id = c.req.query('id') ?? '';
+    return c.json({ id, ...(EXPLORACAO[id] ?? { exploracaoAtiva: null }), ficticio: true });
+  });
   return app;
 }
