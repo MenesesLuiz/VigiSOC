@@ -55,12 +55,14 @@ export class BuyerWallet extends Construct {
 
     this.key.grant(this.paymentRole, 'kms:Sign', 'kms:GetPublicKey');
     this.key.addToResourcePolicy(
+      // In a key policy the resource "*" is this key itself, not every resource in the account.
+      // nosemgrep: cdk-iam-wildcard-resource
       new iam.PolicyStatement({
         sid: 'OnlyPaymentRoleSigns',
         effect: iam.Effect.DENY,
         principals: [new iam.AnyPrincipal()],
         actions: ['kms:Sign'],
-        resources: ['*'], // in a key policy, "*" means this key
+        resources: ['*'],
         conditions: { ArnNotEquals: { 'aws:PrincipalArn': this.paymentRole.roleArn } },
       }),
     );
