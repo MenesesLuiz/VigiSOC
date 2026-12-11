@@ -72,7 +72,7 @@ export async function comprar(
     const comprovante = res.headers.get('PAYMENT-RESPONSE');
     const liquidacao = comprovante ? decodePaymentResponseHeader(comprovante) : null;
     if (!res.ok || !liquidacao?.success) {
-      const motivo = `seller respondeu HTTP ${String(res.status)} sem liquidação`;
+      const motivo = `seller respondeu HTTP ${String(res.status)} sem liquidação${erroDoSeller(res)}`;
       await c.extrato.liberar(tarefaId, reserva.reservaId, valor, motivo);
       return { status: 'falhou', motivo };
     }
@@ -87,6 +87,18 @@ export async function comprar(
     const motivo = recusa ?? (error instanceof Error ? error.message : String(error));
     await c.extrato.liberar(tarefaId, reserva.reservaId, valor, motivo);
     return recusa ? { status: 'bloqueado', motivo } : { status: 'falhou', motivo };
+  }
+}
+
+/** The reason a seller or facilitator gave in a repeated 402, for the ledger. */
+function erroDoSeller(res: Response): string {
+  const header = res.headers.get('PAYMENT-REQUIRED');
+  if (!header) return '';
+  try {
+    const { error } = JSON.parse(Buffer.from(header, 'base64').toString()) as { error?: string };
+    return error ? `: ${error}` : '';
+  } catch {
+    return '';
   }
 }
 
