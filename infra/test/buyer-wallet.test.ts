@@ -21,13 +21,17 @@ describe('BuyerWallet', () => {
     expect(JSON.stringify(deny)).toContain('PaymentRole');
   });
 
-  it('lets the operator assume the payment role only when configured', () => {
+  it('lets only the pinned operator session assume the payment role', () => {
     const trust = (stack: ReturnType<typeof buildStack>['stack']) =>
       JSON.stringify(Template.fromStack(stack).findResources('AWS::IAM::Role'));
     expect(trust(buildStack().stack)).not.toContain('AWSReservedSSO');
-    expect(trust(buildStack({ operatorRoleArn: OPERATOR }).stack)).toContain('AWSReservedSSO');
+    const pinned = trust(buildStack({ operator: OPERATOR }).stack);
+    expect(pinned).toContain(OPERATOR.roleArn);
+    expect(pinned).toContain(`"aws:userid":"${OPERATOR.userId}"`);
   });
 });
 
-const OPERATOR =
-  'arn:aws:iam::123456789012:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_Dev_abc';
+const OPERATOR = {
+  roleArn: 'arn:aws:iam::123456789012:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_Dev_abc',
+  userId: 'AROAEXAMPLE:operator@example.com',
+};
