@@ -1,0 +1,4 @@
+{
+  "descricao": "Destinos aprovados pelo cliente (fictícios). Alertas sobre eles são fechados sem custo e sem chamar o modelo.",
+  "destinos": ["atualizacoes.antivirus-cliente.example", "backup.cliente-interno.example"]
+}

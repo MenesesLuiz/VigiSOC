@@ -21,7 +21,8 @@
     "seller:local": "tsx scripts/seller-local.ts",
     "primeira-compra": "tsx scripts/primeira-compra.ts",
     "teto": "tsx scripts/teto.ts",
-    "cenario-teto": "tsx scripts/cenario-teto.ts"
+    "cenario-teto": "tsx scripts/cenario-teto.ts",
+    "tarefa": "tsx scripts/tarefa.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "3.1186.0",
