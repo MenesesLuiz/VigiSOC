@@ -1,0 +1,75 @@
+import type { FacilitatorClient, RouteConfig } from '@x402/core/server';
+import { ExactEvmScheme } from '@x402/evm/exact/server';
+import { paymentMiddleware, x402ResourceServer } from '@x402/hono';
+import { Hono } from 'hono';
+
+export const NETWORK = 'eip155:84532' as const; // Base Sepolia (CAIP-2)
+
+/** Public catalog: price, coverage, freshness and expected latency of every paid offer. */
+export const OFERTAS = [
+  {
+    rota: 'GET /feed-aberto/reputacao',
+    preco: '$0.01',
+    informacao: 'Reputação agregada de listas abertas de IPs e domínios',
+    cobertura: 'Ampla; não cobre indicadores vistos pela primeira vez hoje',
+    atualizacao: 'diária',
+    tempoRespostaMs: 200,
+  },
+  {
+    rota: 'POST /threat-intel/veredito',
+    preco: '$0.03',
+    informacao: 'Veredito ao vivo com confiança, família de malware e primeira vez visto',
+    cobertura: 'Qualquer IP ou domínio, inclusive novos',
+    atualizacao: 'ao vivo',
+    tempoRespostaMs: 1500,
+  },
+  {
+    rota: 'GET /vulnerabilidades/exploracao',
+    preco: '$0.02',
+    informacao: 'Se a vulnerabilidade citada no alerta está sendo explorada agora',
+    cobertura: 'Vulnerabilidades com identificador público',
+    atualizacao: 'diária',
+    tempoRespostaMs: 400,
+  },
+] as const;
+
+export interface SellerConfig {
+  /** Address that receives the payments. */
+  readonly payTo: `0x${string}`;
+  readonly facilitator: FacilitatorClient;
+}
+
+export function createSellerApp({ payTo, facilitator }: SellerConfig): Hono {
+  const server = new x402ResourceServer(facilitator).register(NETWORK, new ExactEvmScheme());
+  const routes: Record<string, RouteConfig> = Object.fromEntries(
+    OFERTAS.map((o): [string, RouteConfig] => [
+      o.rota,
+      {
+        accepts: { scheme: 'exact', price: o.preco, network: NETWORK, payTo },
+        description: o.informacao,
+        mimeType: 'application/json',
+      },
+    ]),
+  );
+
+  const app = new Hono();
+  // Free: anyone (agent or person) can compare offers before paying.
+  app.get('/ofertas', (c) => c.json({ rede: NETWORK, ofertas: OFERTAS }));
+  app.use(paymentMiddleware(routes, server));
+
+  // shortcut: placeholder data until step 2 brings the fictitious fixtures per indicator.
+  app.get('/feed-aberto/reputacao', (c) =>
+    c.json({
+      indicador: c.req.query('indicador'),
+      reputacao: 'desconhecida',
+      ficticio: true,
+    }),
+  );
+  app.post('/threat-intel/veredito', (c) =>
+    c.json({ veredito: 'indeterminado', confianca: 0, ficticio: true }),
+  );
+  app.get('/vulnerabilidades/exploracao', (c) =>
+    c.json({ vulnerabilidade: c.req.query('id'), exploracaoAtiva: false, ficticio: true }),
+  );
+  return app;
+}
