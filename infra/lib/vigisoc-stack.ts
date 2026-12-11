@@ -1,4 +1,6 @@
-import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import type { Construct } from 'constructs';
 import { BuyerWallet, type Operator } from './buyer-wallet.js';
 import { SellerApi } from './seller-api.js';
@@ -18,6 +20,7 @@ export class VigiSocStack extends Stack {
   readonly modelId: string;
   readonly wallet: BuyerWallet;
   readonly seller: SellerApi;
+  readonly extrato: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props: VigiSocStackProps) {
     super(scope, id, props);
@@ -32,6 +35,26 @@ export class VigiSocStack extends Stack {
       facilitatorUrl: props.facilitatorUrl,
     });
 
+    // Spend ledger: per-task budgets and events (TAREFA#<id>) plus the cap config (CONFIG).
+    this.extrato = new dynamodb.Table(this, 'Extrato', {
+      partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
+      sortKey: { name: 'sk', type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+    // The payer reads the cap but can only write task items: it can never raise its own cap.
+    const pagador = this.wallet.paymentRole;
+    this.extrato.grant(pagador, 'dynamodb:GetItem');
+    pagador.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ['dynamodb:PutItem', 'dynamodb:UpdateItem'],
+        resources: [this.extrato.tableArn],
+        conditions: { 'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': ['TAREFA#*'] } },
+      }),
+    );
+
+    new CfnOutput(this, 'ExtratoTable', { value: this.extrato.tableName });
     new CfnOutput(this, 'BuyerKeyArn', { value: this.wallet.key.keyArn });
     new CfnOutput(this, 'PaymentRoleArn', { value: this.wallet.paymentRole.roleArn });
   }
