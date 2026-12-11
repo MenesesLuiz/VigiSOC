@@ -35,22 +35,26 @@ export class VigiSocStack extends Stack {
       facilitatorUrl: props.facilitatorUrl,
     });
 
-    // Spend ledger: per-task budgets and events (TAREFA#<id>) plus the cap config (CONFIG).
+    // Spend ledger: per-task budgets, events and receipts (TAREFA#<id>), cached verdicts (CACHE#) and the caps (CONFIG).
     this.extrato = new dynamodb.Table(this, 'Extrato', {
       partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
       sortKey: { name: 'sk', type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
+      // Cached verdicts (CACHE#<indicator>) expire on their own.
+      timeToLiveAttribute: 'expiraEm',
       removalPolicy: RemovalPolicy.DESTROY,
     });
-    // The payer reads the cap but can only write task items: it can never raise its own cap.
+    // The payer reads the cap but only writes task items and cached verdicts: it can never raise its own cap.
     const pagador = this.wallet.paymentRole;
     this.extrato.grant(pagador, 'dynamodb:GetItem');
     pagador.addToPrincipalPolicy(
       new iam.PolicyStatement({
         actions: ['dynamodb:PutItem', 'dynamodb:UpdateItem'],
         resources: [this.extrato.tableArn],
-        conditions: { 'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': ['TAREFA#*'] } },
+        conditions: {
+          'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': ['TAREFA#*', 'CACHE#*'] },
+        },
       }),
     );
 
