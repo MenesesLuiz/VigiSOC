@@ -43,7 +43,10 @@ export async function comprar(
   return 'status' in reserva ? reserva : pagarCompra(c, reserva, params);
 }
 
-type Parametros = { query?: Record<string, string>; body?: unknown };
+interface Parametros {
+  query?: Record<string, string>;
+  body?: unknown;
+}
 export interface CompraReservada {
   readonly tarefaId: string;
   readonly rota: string;
