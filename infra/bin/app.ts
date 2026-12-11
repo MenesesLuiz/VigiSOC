@@ -5,9 +5,12 @@ import { VigiSocStack } from '../lib/vigisoc-stack.js';
 
 const app = new App();
 
-const modelId: unknown = app.node.tryGetContext('modelId');
-if (typeof modelId !== 'string' || modelId.length === 0) {
-  throw new Error('Missing context value "modelId" (see cdk.json)');
+function context(name: string): string {
+  const value: unknown = app.node.tryGetContext(name);
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`Missing context value "${name}" (see cdk.json)`);
+  }
+  return value;
 }
 
 // Operator of the CLI, passed at deploy time (`-c operatorRoleArn=... -c operatorUserId=...`).
@@ -19,7 +22,9 @@ const operator =
     : undefined;
 
 new VigiSocStack(app, 'VigiSoc', {
-  modelId,
+  modelId: context('modelId'),
+  sellerPayTo: context('sellerPayTo'),
+  facilitatorUrl: context('facilitatorUrl'),
   ...(operator && { operator }),
   env: {
     ...(process.env.CDK_DEFAULT_ACCOUNT && { account: process.env.CDK_DEFAULT_ACCOUNT }),

@@ -13,6 +13,8 @@ export function buildStack({
   const app = new App();
   const stack = new VigiSocStack(app, 'TestStack', {
     modelId: MODEL_ID,
+    sellerPayTo: '0x0000000000000000000000000000000000000001',
+    facilitatorUrl: 'https://x402.org/facilitator',
     ...(operator && { operator }),
     ...(!envAgnostic && { env: { account: '123456789012', region: 'us-east-1' } }),
   });
