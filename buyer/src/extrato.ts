@@ -1,0 +1,183 @@
+import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
+import {
+  GetCommand,
+  PutCommand,
+  TransactWriteCommand,
+  type DynamoDBDocumentClient,
+} from '@aws-sdk/lib-dynamodb';
+import { randomUUID } from 'node:crypto';
+
+/** Suggested default from the brief: 0.05 test USDC, in atomic units (6 decimals). */
+export const TETO_PADRAO = 50_000n;
+
+export type Reserva = { ok: true; reservaId: string } | { ok: false; motivo: string };
+
+type Doc = Pick<DynamoDBDocumentClient, 'send'>;
+
+/**
+ * Spend ledger. Per task it keeps `disponivel = teto - confirmados - reservas`, so the cap check is a
+ * single conditional write (`disponivel >= valor`): two parallel purchases can never both pass it.
+ */
+export class Extrato {
+  constructor(
+    private readonly doc: Doc,
+    private readonly tabela: string,
+  ) {}
+
+  /** Cap for new tasks. Only the backend (CLI or the authenticated config route) calls this. */
+  async definirTeto(teto: bigint): Promise<void> {
+    if (teto < 0n) throw new Error('teto negativo');
+    await this.doc.send(
+      new PutCommand({ TableName: this.tabela, Item: { pk: 'CONFIG', sk: 'teto', valor: teto } }),
+    );
+  }
+
+  async lerTeto(): Promise<bigint> {
+    const { Item } = await this.doc.send(
+      new GetCommand({ TableName: this.tabela, Key: { pk: 'CONFIG', sk: 'teto' } }),
+    );
+    return Item ? BigInt(Item.valor as number) : TETO_PADRAO;
+  }
+
+  /** Opens the task budget with a snapshot of the current cap; later cap changes do not affect it. */
+  async abrir(tarefaId: string): Promise<bigint> {
+    const teto = await this.lerTeto();
+    await this.doc.send(
+      new PutCommand({
+        TableName: this.tabela,
+        Item: {
+          pk: tarefa(tarefaId),
+          sk: 'ORCAMENTO',
+          teto,
+          disponivel: teto,
+          reservas: 0n,
+          confirmados: 0n,
+        },
+        ConditionExpression: 'attribute_not_exists(pk)',
+      }),
+    );
+    return teto;
+  }
+
+  async reservar(tarefaId: string, valor: bigint, rota: string): Promise<Reserva> {
+    if (valor <= 0n) throw new Error('valor deve ser positivo');
+    const reservaId = randomUUID();
+    try {
+      await this.doc.send(
+        new TransactWriteCommand({
+          TransactItems: [
+            {
+              Update: {
+                TableName: this.tabela,
+                Key: { pk: tarefa(tarefaId), sk: 'ORCAMENTO' },
+                UpdateExpression: 'SET disponivel = disponivel - :v, reservas = reservas + :v',
+                ConditionExpression: 'disponivel >= :v',
+                ExpressionAttributeValues: { ':v': valor },
+              },
+            },
+            {
+              Put: {
+                TableName: this.tabela,
+                Item: this.evento(tarefaId, 'reservado', { reservaId, valor, rota }),
+              },
+            },
+          ],
+        }),
+      );
+      return { ok: true, reservaId };
+    } catch (error) {
+      if (!(error instanceof TransactionCanceledException)) throw error;
+      const motivo = await this.motivoDoBloqueio(tarefaId, valor);
+      await this.registrar(tarefaId, 'bloqueado', { valor, rota, motivo });
+      return { ok: false, motivo };
+    }
+  }
+
+  async confirmar(
+    tarefaId: string,
+    reservaId: string,
+    valor: bigint,
+    transacao: string,
+  ): Promise<void> {
+    await this.mover(
+      tarefaId,
+      'SET reservas = reservas - :v, confirmados = confirmados + :v',
+      valor,
+      {
+        tipo: 'confirmado',
+        dados: { reservaId, valor, transacao },
+      },
+    );
+  }
+
+  async liberar(tarefaId: string, reservaId: string, valor: bigint, motivo: string): Promise<void> {
+    await this.mover(
+      tarefaId,
+      'SET reservas = reservas - :v, disponivel = disponivel + :v',
+      valor,
+      {
+        tipo: 'liberado',
+        dados: { reservaId, valor, motivo },
+      },
+    );
+  }
+
+  private async mover(
+    tarefaId: string,
+    update: string,
+    valor: bigint,
+    evento: { tipo: string; dados: Record<string, unknown> },
+  ): Promise<void> {
+    await this.doc.send(
+      new TransactWriteCommand({
+        TransactItems: [
+          {
+            Update: {
+              TableName: this.tabela,
+              Key: { pk: tarefa(tarefaId), sk: 'ORCAMENTO' },
+              UpdateExpression: update,
+              ConditionExpression: 'reservas >= :v',
+              ExpressionAttributeValues: { ':v': valor },
+            },
+          },
+          {
+            Put: { TableName: this.tabela, Item: this.evento(tarefaId, evento.tipo, evento.dados) },
+          },
+        ],
+      }),
+    );
+  }
+
+  private async motivoDoBloqueio(tarefaId: string, valor: bigint): Promise<string> {
+    const { Item } = await this.doc.send(
+      new GetCommand({ TableName: this.tabela, Key: { pk: tarefa(tarefaId), sk: 'ORCAMENTO' } }),
+    );
+    if (!Item) return 'tarefa sem orçamento aberto';
+    if (BigInt(Item.teto as number) === 0n) return 'teto zero: compras desativadas';
+    return `teto insuficiente: disponível ${usdc(BigInt(Item.disponivel as number))}, compra de ${usdc(valor)}`;
+  }
+
+  private async registrar(
+    tarefaId: string,
+    tipo: string,
+    dados: Record<string, unknown>,
+  ): Promise<void> {
+    await this.doc.send(
+      new PutCommand({ TableName: this.tabela, Item: this.evento(tarefaId, tipo, dados) }),
+    );
+  }
+
+  private evento(tarefaId: string, tipo: string, dados: Record<string, unknown>) {
+    const em = new Date().toISOString();
+    return { pk: tarefa(tarefaId), sk: `EVENTO#${em}#${randomUUID()}`, tipo, em, ...dados };
+  }
+}
+
+const tarefa = (id: string) => `TAREFA#${id}`;
+
+/** Atomic units to a readable USDC amount, e.g. 20000n → "0,02 USDC". */
+export function usdc(valor: bigint): string {
+  const inteiro = valor / 1_000_000n;
+  const frac = (valor % 1_000_000n).toString().padStart(6, '0').replace(/0+$/, '').padEnd(2, '0');
+  return `${inteiro.toString()},${frac} USDC`;
+}
