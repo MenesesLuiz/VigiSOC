@@ -1,12 +1,12 @@
 import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
-import { BuyerWallet } from './buyer-wallet.js';
+import { BuyerWallet, type Operator } from './buyer-wallet.js';
 
 export interface VigiSocStackProps extends StackProps {
   /** Bedrock model the triage agent calls (inference profile id). */
   readonly modelId: string;
-  /** Operator SSO role allowed to assume the payment role for CLI runs. */
-  readonly operatorRoleArn?: string;
+  /** Person allowed to assume the payment role for CLI runs (passed at deploy, never committed). */
+  readonly operator?: Operator;
 }
 
 /** VigiSOC on AWS. Resources arrive one step at a time (see README). */
@@ -19,7 +19,7 @@ export class VigiSocStack extends Stack {
     this.modelId = props.modelId;
 
     this.wallet = new BuyerWallet(this, 'BuyerWallet', {
-      ...(props.operatorRoleArn && { operatorRoleArn: props.operatorRoleArn }),
+      ...(props.operator && { operator: props.operator }),
     });
 
     new CfnOutput(this, 'BuyerKeyArn', { value: this.wallet.key.keyArn });
