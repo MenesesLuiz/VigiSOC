@@ -94,3 +94,36 @@ describe('usdc', () => {
     expect(usdc(valor)).toBe(texto);
   });
 });
+
+describe('Extrato: tempo, recibo e cache', () => {
+  it('defaults the time cap to 10 s and refuses non-positive values', async () => {
+    const { extrato } = novo();
+    expect(await extrato.lerTetoTempo()).toBe(10_000);
+    await extrato.definirTetoTempo(3_000);
+    expect(await extrato.lerTetoTempo()).toBe(3_000);
+    await expect(extrato.definirTetoTempo(0)).rejects.toThrow('positivo');
+  });
+
+  it('reports what is left of the task budget', async () => {
+    const { extrato } = novo();
+    expect(await extrato.disponivel('t')).toBe(0n);
+    await extrato.abrir('t');
+    await extrato.reservar('t', 20_000n, 'r');
+    expect(await extrato.disponivel('t')).toBe(30_000n);
+  });
+
+  it('stores the receipt next to the task budget', async () => {
+    const { db, extrato } = novo();
+    await extrato.salvarRecibo('t', { acao: 'bloquear' });
+    expect(db.items.get('TAREFA#t|RECIBO')).toMatchObject({ acao: 'bloquear' });
+  });
+
+  it('serves a cached verdict until it expires', async () => {
+    const { extrato } = novo();
+    expect(await extrato.lerCache('CDN.example')).toBeNull();
+    await extrato.gravarCache('CDN.example', { veredito: 'malicioso' });
+    expect(await extrato.lerCache('cdn.example')).toEqual({ veredito: 'malicioso' });
+    await extrato.gravarCache('velho.example', { veredito: 'benigno' }, -1);
+    expect(await extrato.lerCache('velho.example')).toBeNull();
+  });
+});

@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 
 /** Suggested default from the brief: 0.05 test USDC, in atomic units (6 decimals). */
 export const TETO_PADRAO = 50_000n;
+export const TETO_TEMPO_PADRAO_MS = 10_000;
 
 export type Reserva = { ok: true; reservaId: string } | { ok: false; motivo: string };
 
@@ -37,6 +38,61 @@ export class Extrato {
       new GetCommand({ TableName: this.tabela, Key: { pk: 'CONFIG', sk: 'teto' } }),
     );
     return Item ? BigInt(Item.valor as number) : TETO_PADRAO;
+  }
+
+  /** Time cap per task, in ms. Same owner as the spend cap: the backend, never the model. */
+  async definirTetoTempo(ms: number): Promise<void> {
+    if (!Number.isInteger(ms) || ms <= 0) throw new Error('teto de tempo deve ser positivo');
+    await this.doc.send(
+      new PutCommand({ TableName: this.tabela, Item: { pk: 'CONFIG', sk: 'tempo', valor: ms } }),
+    );
+  }
+
+  async lerTetoTempo(): Promise<number> {
+    const { Item } = await this.doc.send(
+      new GetCommand({ TableName: this.tabela, Key: { pk: 'CONFIG', sk: 'tempo' } }),
+    );
+    return Item ? Number(Item.valor) : TETO_TEMPO_PADRAO_MS;
+  }
+
+  async disponivel(tarefaId: string): Promise<bigint> {
+    const { Item } = await this.doc.send(
+      new GetCommand({ TableName: this.tabela, Key: { pk: tarefa(tarefaId), sk: 'ORCAMENTO' } }),
+    );
+    return Item ? BigInt(Item.disponivel as number) : 0n;
+  }
+
+  /** The decision receipt: what was bought, why, how much it cost and how long it took. */
+  async salvarRecibo(tarefaId: string, recibo: Record<string, unknown>): Promise<void> {
+    await this.doc.send(
+      new PutCommand({
+        TableName: this.tabela,
+        Item: { pk: tarefa(tarefaId), sk: 'RECIBO', ...recibo },
+      }),
+    );
+  }
+
+  /** Verdicts already paid for, reused for free until they expire (DynamoDB TTL). */
+  async lerCache(indicador: string): Promise<Record<string, unknown> | null> {
+    const { Item } = await this.doc.send(
+      new GetCommand({ TableName: this.tabela, Key: { pk: cache(indicador), sk: 'VEREDITO' } }),
+    );
+    if (!Item || Number(Item.expiraEm) * 1000 <= Date.now()) return null;
+    return Item.dados as Record<string, unknown>;
+  }
+
+  async gravarCache(indicador: string, dados: unknown, validadeS = 86_400): Promise<void> {
+    await this.doc.send(
+      new PutCommand({
+        TableName: this.tabela,
+        Item: {
+          pk: cache(indicador),
+          sk: 'VEREDITO',
+          dados,
+          expiraEm: Math.floor(Date.now() / 1000) + validadeS,
+        },
+      }),
+    );
   }
 
   /** Opens the task budget with a snapshot of the current cap; later cap changes do not affect it. */
@@ -174,6 +230,7 @@ export class Extrato {
 }
 
 const tarefa = (id: string) => `TAREFA#${id}`;
+const cache = (indicador: string) => `CACHE#${indicador.toLowerCase()}`;
 
 /** Atomic units to a readable USDC amount, e.g. 20000n → "0,02 USDC". */
 export function usdc(valor: bigint): string {
