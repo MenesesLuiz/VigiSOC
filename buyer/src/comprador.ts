@@ -37,15 +37,41 @@ export async function comprar(
   c: Comprador,
   tarefaId: string,
   rota: string,
-  params: { query?: Record<string, string>; body?: unknown } = {},
+  params: Parametros = {},
 ): Promise<Compra> {
+  const reserva = await reservarCompra(c, tarefaId, rota);
+  return 'status' in reserva ? reserva : pagarCompra(c, reserva, params);
+}
+
+type Parametros = { query?: Record<string, string>; body?: unknown };
+export interface CompraReservada {
+  readonly tarefaId: string;
+  readonly rota: string;
+  readonly reservaId: string;
+  readonly valor: bigint;
+}
+
+/** Phase 1: reserve the catalog price. Run these in order so the cap decides which purchases fit. */
+export async function reservarCompra(
+  c: Comprador,
+  tarefaId: string,
+  rota: string,
+): Promise<CompraReservada | { status: 'bloqueado'; motivo: string }> {
   const oferta = c.catalogo.find((o) => o.rota === rota);
   if (!oferta) return { status: 'bloqueado', motivo: `rota ${rota} fora do catálogo` };
   const valor = precoAtomico(oferta.preco);
-
   const reserva = await c.extrato.reservar(tarefaId, valor, rota);
   if (!reserva.ok) return { status: 'bloqueado', motivo: reserva.motivo };
+  return { tarefaId, rota, reservaId: reserva.reservaId, valor };
+}
 
+/** Phase 2: pay a reserved purchase. Independent reservations can be paid in parallel. */
+export async function pagarCompra(
+  c: Comprador,
+  { tarefaId, rota, reservaId, valor }: CompraReservada,
+  params: Parametros = {},
+): Promise<Compra> {
+  const reserva = { reservaId };
   let recusa = null as string | null; // set inside the hook, read after the request
   const client = new x402Client()
     .setSpendControls({ maxAmountPerPayment: MAXIMO_POR_PAGAMENTO })
