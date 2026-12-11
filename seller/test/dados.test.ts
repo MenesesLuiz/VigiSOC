@@ -47,3 +47,14 @@ describe('paid data', () => {
     });
   });
 });
+
+describe('simulated latency', () => {
+  it('answers after the response time published in the catalog', async () => {
+    const slow = registrarDados(new Hono(), { simularLatencia: true });
+    const start = performance.now();
+    await slow.request('/feed-aberto/reputacao?indicador=203.0.113.10');
+    expect(performance.now() - start).toBeGreaterThanOrEqual(190);
+    const other = await slow.request('/nao-existe');
+    expect(other.status).toBe(404);
+  });
+});

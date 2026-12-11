@@ -38,9 +38,15 @@ export interface SellerConfig {
   /** Address that receives the payments. */
   readonly payTo: `0x${string}`;
   readonly facilitator: FacilitatorClient;
+  /** Delay each paid answer by the catalog's response time, so the buyer's time cap is real. */
+  readonly simularLatencia?: boolean;
 }
 
-export function createSellerApp({ payTo, facilitator }: SellerConfig): Hono {
+export function createSellerApp({
+  payTo,
+  facilitator,
+  simularLatencia = false,
+}: SellerConfig): Hono {
   const server = new x402ResourceServer(facilitator).register(NETWORK, new ExactEvmScheme());
   const routes: Record<string, RouteConfig> = Object.fromEntries(
     OFERTAS.map((o): [string, RouteConfig] => [
@@ -58,11 +64,18 @@ export function createSellerApp({ payTo, facilitator }: SellerConfig): Hono {
   app.get('/ofertas', (c) => c.json({ rede: NETWORK, ofertas: OFERTAS }));
   app.use(paymentMiddleware(routes, server));
 
-  return registrarDados(app);
+  return registrarDados(app, { simularLatencia });
 }
 
 /** The paid data handlers (behind the payment middleware in `createSellerApp`). */
-export function registrarDados(app: Hono): Hono {
+export function registrarDados(app: Hono, { simularLatencia = false } = {}): Hono {
+  if (simularLatencia) {
+    app.use(async (c, next) => {
+      const oferta = OFERTAS.find((o) => o.rota === `${c.req.method} ${c.req.path}`);
+      if (oferta) await new Promise((r) => setTimeout(r, oferta.tempoRespostaMs));
+      await next();
+    });
+  }
   // Unknown keys still cost the price: the free catalog states each offer's coverage.
   app.get('/feed-aberto/reputacao', (c) => {
     const indicador = c.req.query('indicador') ?? '';
