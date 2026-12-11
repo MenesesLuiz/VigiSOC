@@ -36,6 +36,9 @@ Base Sepolia) quando o dado pode mudar a decisão. Este repositório tem os dois
 
 - Rode `npm ci` uma vez e `npm run check` antes de abrir PR (o mesmo que a CI roda: format, lint,
   tipos, testes com cobertura ≥ 80% e `cdk synth` com cdk-nag).
+- **Commits pequenos.** Um commit = uma mudança lógica que dá para revisar de uma vez (ideia: até
+  ~200 linhas, sem contar o `package-lock.json`). Uma etapa vira vários commits em sequência, nunca um
+  commit gigante. Se o PR passar de 400 linhas (label `size/l`), quebre em PRs menores.
 - Um PR por etapa do plano, título em Conventional Commits (`feat(buyer): ...`), escopos:
   `infra`, `seller`, `buyer`, `web`, `scripts`, `ci`, `deps`, `docs`.
 - Exceções de cdk-nag ou Semgrep ficam no código, com motivo (veja o README do workshop de origem).
