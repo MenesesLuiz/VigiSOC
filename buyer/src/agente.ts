@@ -60,6 +60,8 @@ export interface ItemCompra {
 
 export interface Recibo {
   readonly tarefaId: string;
+  /** Who asked: the `sub` of the access token, or absent for CLI runs. */
+  readonly solicitante?: string;
   readonly alerta: Alerta;
   readonly caminho: 'allowlist' | 'cache' | 'agente';
   readonly recomendacao: Recomendacao;
@@ -162,7 +164,7 @@ const FERRAMENTAS: Tool[] = [
 ];
 
 /** Triage one alert: free fast path first, then the model buys what it needs within both caps. */
-export async function triar(a: Agente, alerta: Alerta): Promise<Recibo> {
+export async function triar(a: Agente, alerta: Alerta, solicitante?: string): Promise<Recibo> {
   const agora = a.agora ?? Date.now;
   const margem = (a.margemLiquidacaoMs ?? 1_500) + MARGEM_RESPOSTA_MS;
   const extrato = a.comprador.extrato;
@@ -185,6 +187,7 @@ export async function triar(a: Agente, alerta: Alerta): Promise<Recibo> {
     const gasto = compras.reduce((s, c) => s + (c.status === 'comprado' ? precoDe(a, c) : 0n), 0n);
     const recibo: Recibo = {
       tarefaId,
+      ...(solicitante && { solicitante }),
       alerta,
       caminho,
       recomendacao,

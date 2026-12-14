@@ -2,6 +2,7 @@ import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
 import {
   GetCommand,
   PutCommand,
+  QueryCommand,
   TransactWriteCommand,
   type DynamoDBDocumentClient,
 } from '@aws-sdk/lib-dynamodb';
@@ -72,6 +73,28 @@ export class Extrato {
         Item: { pk: tarefa(tarefaId), sk: 'RECIBO', ...recibo },
       }),
     );
+  }
+
+  /** Receipt and statement of one task, for the API. Null when the task does not exist. */
+  async lerTarefa(tarefaId: string): Promise<{ recibo: unknown; extrato: unknown[] } | null> {
+    const { Items = [] } = await this.doc.send(
+      new QueryCommand({
+        TableName: this.tabela,
+        KeyConditionExpression: 'pk = :pk',
+        ExpressionAttributeValues: { ':pk': tarefa(tarefaId) },
+      }),
+    );
+    if (Items.length === 0) return null;
+    const limpo = (item: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(item).filter(([k]) => k !== 'pk' && k !== 'sk'));
+    const recibo = Items.find((i) => i.sk === 'RECIBO');
+    return {
+      recibo: recibo ? limpo(recibo) : null,
+      extrato: Items.filter((i) => String(i.sk).startsWith('EVENTO#')).map((i) => ({
+        ...limpo(i),
+        valor: usdc(BigInt(i.valor as number)),
+      })),
+    };
   }
 
   /** Verdicts already paid for, reused for free until they expire (DynamoDB TTL). */
