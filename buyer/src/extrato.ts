@@ -6,10 +6,12 @@ import {
   type DynamoDBDocumentClient,
 } from '@aws-sdk/lib-dynamodb';
 import { randomUUID } from 'node:crypto';
+import { setTimeout } from 'node:timers/promises';
 
 /** Suggested default from the brief: 0.05 test USDC, in atomic units (6 decimals). */
 export const TETO_PADRAO = 50_000n;
 export const TETO_TEMPO_PADRAO_MS = 10_000;
+const MAX_TENTATIVAS = 6;
 
 export type Reserva = { ok: true; reservaId: string } | { ok: false; motivo: string };
 
@@ -119,7 +121,7 @@ export class Extrato {
     if (valor <= 0n) throw new Error('valor deve ser positivo');
     const reservaId = randomUUID();
     try {
-      await this.doc.send(
+      await this.transacionar(
         new TransactWriteCommand({
           TransactItems: [
             {
@@ -142,7 +144,10 @@ export class Extrato {
       );
       return { ok: true, reservaId };
     } catch (error) {
-      if (!(error instanceof TransactionCanceledException)) throw error;
+      const semSaldo =
+        error instanceof TransactionCanceledException &&
+        error.CancellationReasons?.some((r) => r.Code === 'ConditionalCheckFailed');
+      if (!semSaldo) throw error;
       const motivo = await this.motivoDoBloqueio(tarefaId, valor);
       await this.registrar(tarefaId, 'bloqueado', { valor, rota, motivo });
       return { ok: false, motivo };
@@ -194,7 +199,7 @@ export class Extrato {
     valor: bigint,
     evento: { tipo: string; dados: Record<string, unknown> },
   ): Promise<void> {
-    await this.doc.send(
+    await this.transacionar(
       new TransactWriteCommand({
         TransactItems: [
           {
@@ -212,6 +217,26 @@ export class Extrato {
         ],
       }),
     );
+  }
+
+  /**
+   * Parallel purchases of a task touch the same budget item, and DynamoDB cancels the loser with
+   * TransactionConflict. Nothing was written, so it is safe to try again; a failed condition is final.
+   */
+  private async transacionar(comando: TransactWriteCommand): Promise<void> {
+    for (let tentativa = 1; ; tentativa++) {
+      try {
+        await this.doc.send(comando);
+        return;
+      } catch (error) {
+        const conflito =
+          error instanceof TransactionCanceledException &&
+          error.CancellationReasons?.some((r) => r.Code === 'TransactionConflict') &&
+          !error.CancellationReasons.some((r) => r.Code === 'ConditionalCheckFailed');
+        if (!conflito || tentativa === MAX_TENTATIVAS) throw error;
+        await setTimeout(Math.random() * 50 * 2 ** tentativa);
+      }
+    }
   }
 
   private async motivoDoBloqueio(tarefaId: string, valor: bigint): Promise<string> {

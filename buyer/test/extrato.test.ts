@@ -77,6 +77,21 @@ describe('Extrato', () => {
     await expect(extrato.reservar('x', 0n, 'r')).rejects.toThrow('positivo');
   });
 
+  it('retries when a parallel purchase touches the same budget', async () => {
+    const dynamo = new FakeDynamo();
+    const extrato = new Extrato(dynamo, 'T');
+    await extrato.abrir('t', 20_000n);
+    dynamo.conflitos = 2;
+    const reserva = await extrato.reservar('t', 20_000n, 'r');
+    expect(reserva.ok).toBe(true);
+    dynamo.conflitos = 2;
+    await extrato.confirmar('t', reserva.ok ? reserva.reservaId : '', 20_000n, '0xtx');
+    expect(await extrato.disponivel('t')).toBe(0n);
+
+    dynamo.conflitos = 99; // gives up with the real error instead of calling it "no budget"
+    await expect(extrato.reservar('t', 1n, 'r')).rejects.toThrow('canceled');
+  });
+
   it('never confirms more than was reserved', async () => {
     const { extrato } = novo();
     await extrato.abrir('t');
