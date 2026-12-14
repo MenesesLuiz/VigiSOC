@@ -46,7 +46,7 @@ obterAgente().catch(console.error);
 
 export const handler = handle(
   apiTarefas({
-    triar: async (alerta, solicitante) => triar(await obterAgente(), alerta, solicitante),
+    triar: async (alerta, opcoes) => triar(await obterAgente(), alerta, opcoes),
     extrato: ledger,
     claims: claimsDoAutorizador,
   }),

@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import type { Alerta, Recibo } from './agente.js';
+import type { Alerta, OpcoesDaTarefa, Recibo } from './agente.js';
 import { usdc, type Extrato } from './extrato.js';
 
 /** Ceilings for what the config route accepts: a typo must not turn into a large budget. */
@@ -13,14 +13,16 @@ export type LerClaims = (c: Context) => Claims;
 
 /** Task routes. This app runs with the payment role: it spends, and it cannot change the caps. */
 export function apiTarefas(deps: {
-  triar: (alerta: Alerta, solicitante: string) => Promise<Recibo>;
+  triar: (alerta: Alerta, opcoes: OpcoesDaTarefa) => Promise<Recibo>;
   extrato: Pick<Extrato, 'lerTarefa'>;
   claims: LerClaims;
 }): Hono {
   const app = new Hono();
   app.post('/tarefas', async (c) => {
     const solicitante = usuario(deps.claims(c));
-    return c.json(await deps.triar(lerAlerta(await corpo(c)), solicitante), 201);
+    const pedido = await corpo(c);
+    const opcoes = { solicitante, semCache: pedido.semCache === true };
+    return c.json(await deps.triar(lerAlerta(pedido), opcoes), 201);
   });
   app.get('/tarefas/:id', async (c) => {
     usuario(deps.claims(c));
