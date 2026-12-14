@@ -24,6 +24,15 @@
       "descricao": "A estação RH-03 também abriu uma conexão com cdn-atualiza.example."
     }
   },
+  "compra-util-condicao-mudada": {
+    "teto": "0.05",
+    "tempoS": 10,
+    "limparCache": true,
+    "alerta": {
+      "indicador": "suporte-cliente.example",
+      "descricao": "O servidor de arquivos FS-02 abriu uma conexão HTTPS com suporte-cliente.example, domínio visto na rede do cliente há 30 dias."
+    }
+  },
   "teto-005": {
     "teto": "0.05",
     "tempoS": 10,
