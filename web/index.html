@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' %BUYER_API_URL% %SELLER_API_URL% %COGNITO_LOGIN_URL%; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>VigiSOC: triagem de alertas</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/estilo.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="topo">
+      <p class="marca">VigiSOC</p>
+      <button id="sair" class="discreto" type="button" hidden>Sair</button>
+    </header>
+
+    <main>
+      <section id="entrada" class="painel entrada" hidden>
+        <h1>Triagem de alertas com teto de gasto</h1>
+        <p>
+          O agente compra inteligência de ameaças só quando ela pode mudar a decisão. Ele recomenda;
+          quem decide é a sua equipe.
+        </p>
+        <p id="aviso-entrada" class="erro" role="alert"></p>
+        <button id="entrar" class="acao" type="button">Entrar</button>
+        <p class="nota">O acesso é só por convite.</p>
+      </section>
+
+      <form id="pedido" class="painel" hidden>
+        <h1>Alerta</h1>
+        <label for="exemplo">Usar um alerta de exemplo</label>
+        <select id="exemplo">
+          <option value="">Escolha um exemplo</option>
+        </select>
+
+        <label for="indicador">Domínio ou IP</label>
+        <input id="indicador" required maxlength="253" autocomplete="off" spellcheck="false" />
+
+        <label for="descricao">O que aconteceu</label>
+        <textarea id="descricao" required maxlength="1000" rows="5"></textarea>
+
+        <label for="vulnerabilidade">Vulnerabilidade citada (opcional)</label>
+        <input id="vulnerabilidade" maxlength="40" autocomplete="off" spellcheck="false" />
+
+        <details id="avancadas">
+          <summary>Opções avançadas <span id="tetos-em-vigor"></span></summary>
+          <div class="par">
+            <div>
+              <label for="teto">Teto de gasto (USDC)</label>
+              <input id="teto" type="number" min="0" max="1" step="0.01" required />
+            </div>
+            <div>
+              <label for="tempo">Teto de tempo (s)</label>
+              <input id="tempo" type="number" min="1" max="25" step="1" required />
+            </div>
+          </div>
+          <p class="nota">
+            Valem para esta tarefa e para as próximas. Teto de gasto zero desliga as compras. O
+            texto do alerta não muda nenhum dos dois.
+          </p>
+          <label class="marcar" for="sem-cache">
+            <input id="sem-cache" type="checkbox" />
+            Ignorar veredito já pago e consultar de novo
+          </label>
+        </details>
+
+        <p id="aviso-pedido" class="erro" role="alert"></p>
+        <button id="triar" class="acao" type="submit">Triar alerta</button>
+      </form>
+
+      <div class="coluna">
+        <section
+          id="resultado"
+          class="painel"
+          aria-live="polite"
+          aria-busy="false"
+          hidden
+        ></section>
+        <section id="catalogo" class="painel" aria-labelledby="titulo-catalogo">
+          <h2 id="titulo-catalogo">O que o agente pode comprar</h2>
+          <p>Catálogo público do vendedor. Preços por consulta, em USDC de teste.</p>
+          <div id="ofertas"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
