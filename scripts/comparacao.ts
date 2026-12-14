@@ -1,7 +1,7 @@
-// KPI comparison: the same labelled alerts (data/alertas.json) under three strategies.
+// KPI comparison: the same labelled alerts under three strategies.
 // The agent runs through the published API, signed in as an invited user, and pays in test USDC.
 // The label is used only here, to score the answers: it is never sent to the agent.
-// Usage: npm run comparacao -- <arquivo-de-saida.json>
+// Usage: npm run comparacao -- data/alertas-validacao.json saida.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { Recibo } from '../buyer/src/agente.js';
 import { limparCache } from './lib/cenarios.js';
@@ -16,10 +16,12 @@ import {
 import { env } from './lib/config.js';
 import { entrar } from './lib/login.js';
 
-const saida = process.argv[2];
-if (!saida) throw new Error('Uso: npm run comparacao -- <arquivo-de-saida.json>');
-const ler = (arquivo: string): unknown => JSON.parse(readFileSync(arquivo, 'utf8'));
-const { alertas } = ler('data/alertas.json') as { alertas: AlertaRotulado[] };
+const [arquivo, saida] = process.argv.slice(2);
+if (!arquivo || !saida) {
+  throw new Error('Uso: npm run comparacao -- <alertas.json> <saida.json>');
+}
+const ler = (caminho: string): unknown => JSON.parse(readFileSync(caminho, 'utf8'));
+const { alertas } = ler(arquivo) as { alertas: AlertaRotulado[] };
 const { destinos } = ler('data/allowlist.json') as { destinos: string[] };
 
 const token = await entrar();
@@ -66,5 +68,5 @@ console.table(resumo);
 const linhas = agente.map((a) => JSON.stringify(a)).join(',\n');
 writeFileSync(
   saida,
-  `{"executadoEm": "${new Date().toISOString()}",\n"resumo": ${JSON.stringify(resumo)},\n"agente": [\n${linhas}\n]}\n`,
+  `{"executadoEm": "${new Date().toISOString()}",\n"alertas": "${arquivo}",\n"resumo": ${JSON.stringify(resumo)},\n"agente": [\n${linhas}\n]}\n`,
 );
