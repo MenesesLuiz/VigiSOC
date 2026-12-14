@@ -74,7 +74,7 @@ function regua(titulo: string, resumo: string, teto: number, trechos: Trecho[]):
     const parte = el(
       'div',
       t.bloqueado ? 'trecho barrado' : 'trecho',
-      el('span', '', t.bloqueado ? `${t.nome}: não coube` : t.nome),
+      el('span', '', t.bloqueado ? `Não coube: ${t.nome}` : t.nome),
     );
     parte.style.setProperty('--parte', String(t.valor / escala));
     trilho.append(parte);
