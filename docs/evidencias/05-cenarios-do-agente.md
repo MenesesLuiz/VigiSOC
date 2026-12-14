@@ -87,3 +87,17 @@ gasto: 0,00 USDC
   Cerca de 1 s de cada rodada é do modelo. Medir de novo quando o agente rodar na Lambda (etapa 5).
 - O facilitador público de teste falhou em algumas liquidações durante os ensaios. Nesses casos a reserva foi devolvida,
   nada foi cobrado e o agente escalou ou tentou outra oferta.
+
+## Corrida: dez reservas ao mesmo tempo
+
+`npm run corrida` dispara 10 reservas simultâneas de 0,02 na mesma tarefa, com teto de 0,05, contra o DynamoDB da AWS
+(sem pagamento). Só 2 podem caber.
+
+```text
+rodada 1: 10 pedidos de 0,02 com teto 0,05, 2 aceitos, saldo final 0.01
+rodada 2: 10 pedidos de 0,02 com teto 0,05, 2 aceitos, saldo final 0.01
+rodada 3: 10 pedidos de 0,02 com teto 0,05, 2 aceitos, saldo final 0.01
+```
+
+O teste também mostrou que confirmações simultâneas podiam ser canceladas por `TransactionConflict`. O extrato agora
+repete a operação nesse caso, porque uma transação cancelada não grava nada.
