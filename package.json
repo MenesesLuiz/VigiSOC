@@ -24,7 +24,8 @@
     "cenario-teto": "tsx scripts/cenario-teto.ts",
     "tarefa": "tsx scripts/tarefa.ts",
     "corrida": "tsx scripts/corrida.ts",
-    "sem-token": "tsx scripts/sem-token.ts"
+    "sem-token": "tsx scripts/sem-token.ts",
+    "api": "tsx scripts/api.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "3.1186.0",
