@@ -67,7 +67,10 @@ describe('comprar', () => {
 
   it('frees the reservation when settlement fails', async () => {
     const { c } = await cenario({ settled: false, teto: 20_000n });
-    expect((await comprar(c, 't', EXPLORACAO)).status).toBe('falhou');
+    expect(await comprar(c, 't', EXPLORACAO)).toMatchObject({
+      status: 'falhou',
+      motivo: expect.stringContaining('insufficient_funds') as string,
+    });
     expect(await c.extrato.reservar('t', 20_000n, EXPLORACAO)).toMatchObject({ ok: true });
   });
 });

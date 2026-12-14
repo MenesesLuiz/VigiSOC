@@ -101,7 +101,7 @@ export async function pagarCompra(
     const comprovante = res.headers.get('PAYMENT-RESPONSE');
     const liquidacao = comprovante ? decodePaymentResponseHeader(comprovante) : null;
     if (!res.ok || !liquidacao?.success) {
-      const motivo = `seller respondeu HTTP ${String(res.status)} sem liquidação${erroDoSeller(res)}`;
+      const motivo = `seller respondeu HTTP ${String(res.status)} sem liquidação${motivoDaFalha(liquidacao, res)}`;
       await c.extrato.liberar(tarefaId, reserva.reservaId, valor, motivo);
       return { status: 'falhou', motivo };
     }
@@ -119,8 +119,13 @@ export async function pagarCompra(
   }
 }
 
-/** The reason a seller or facilitator gave in a repeated 402, for the ledger. */
-function erroDoSeller(res: Response): string {
+/** Why the settlement failed (PAYMENT-RESPONSE) or the payment was refused (repeated 402). */
+function motivoDaFalha(
+  liquidacao: { errorReason?: string; errorMessage?: string } | null,
+  res: Response,
+): string {
+  const daLiquidacao = [liquidacao?.errorReason, liquidacao?.errorMessage].filter(Boolean);
+  if (daLiquidacao.length > 0) return `: ${daLiquidacao.join(', ')}`;
   const header = res.headers.get('PAYMENT-REQUIRED');
   if (!header) return '';
   try {
