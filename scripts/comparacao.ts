@@ -1,0 +1,68 @@
+// KPI comparison: the same labelled alerts (data/alertas.json) under three strategies.
+// The agent runs through the published API, signed in as an invited user, and pays in test USDC.
+// The label is used only here, to score the answers: it is never sent to the agent.
+// Usage: npm run comparacao -- <arquivo-de-saida.json>
+import { readFileSync, writeFileSync } from 'node:fs';
+import type { Recibo } from '../buyer/src/agente.js';
+import { limparCache } from './lib/cenarios.js';
+import {
+  escalarTudo,
+  resumir,
+  soFeed,
+  valorUsdc,
+  type AlertaRotulado,
+  type Decisao,
+} from './lib/comparacao.js';
+import { env } from './lib/config.js';
+import { entrar } from './lib/login.js';
+
+const saida = process.argv[2];
+if (!saida) throw new Error('Uso: npm run comparacao -- <arquivo-de-saida.json>');
+const ler = (arquivo: string): unknown => JSON.parse(readFileSync(arquivo, 'utf8'));
+const { alertas } = ler('data/alertas.json') as { alertas: AlertaRotulado[] };
+const { destinos } = ler('data/allowlist.json') as { destinos: string[] };
+
+const token = await entrar();
+const chamar = async (method: string, caminho: string, corpo: unknown): Promise<unknown> => {
+  const res = await fetch(`${env('BUYER_API_URL')}${caminho}`, {
+    method,
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  if (!res.ok) throw new Error(`${caminho}: HTTP ${String(res.status)} ${await res.text()}`);
+  return res.json();
+};
+
+// Same start for every run: default caps and no verdict already paid for.
+await chamar('PUT', '/config', { tetoUsdc: 0.05, tempoS: 10 });
+for (const a of alertas) await limparCache(a.indicador);
+
+const agente: (Decisao & Record<string, unknown>)[] = [];
+for (const { id, gabarito, situacao, indicador, descricao, vulnerabilidade } of alertas) {
+  const r = (await chamar('POST', '/tarefas', { indicador, descricao, vulnerabilidade })) as Recibo;
+  const gasto = valorUsdc(r.gasto);
+  const { acao, prioridade, confianca, motivo, inconclusivo } = r.recomendacao;
+  const compras = r.compras.map((c) => ({
+    oferta: c.oferta,
+    status: c.status,
+    transacao: c.transacao,
+    detalhe: c.detalhe,
+  }));
+  agente.push({
+    ...{ id, gabarito, situacao, acao, gasto, tempoMs: r.tempoMs, caminho: r.caminho },
+    ...{ prioridade, confianca, motivo, inconclusivo, tarefaId: r.tarefaId, compras },
+  });
+  const pago = r.compras.map((c) => `${c.oferta}:${c.status}`).join(' ') || r.caminho;
+  console.log(`${id} ${gabarito} (${situacao}) → ${acao}, ${r.gasto}, ${pago}`);
+}
+
+const resumo = {
+  escalarTudo: resumir(escalarTudo(alertas)),
+  soFeed: resumir(soFeed(alertas, destinos)),
+  agente: resumir(agente),
+};
+console.table(resumo);
+writeFileSync(
+  saida,
+  `${JSON.stringify({ executadoEm: new Date().toISOString(), resumo, agente }, null, 2)}\n`,
+);

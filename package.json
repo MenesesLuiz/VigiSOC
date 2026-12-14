@@ -27,6 +27,7 @@
     "sem-token": "tsx scripts/sem-token.ts",
     "api": "tsx scripts/api.ts",
     "convidar": "tsx scripts/convidar.ts",
+    "comparacao": "tsx scripts/comparacao.ts",
     "web": "vite",
     "web:build": "vite build"
   },
