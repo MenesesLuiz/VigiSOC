@@ -2,6 +2,8 @@ import { CfnOutput, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import type { Construct } from 'constructs';
+import { Acesso } from './acesso.js';
+import { BuyerApi } from './buyer-api.js';
 import { BuyerWallet, type Operator } from './buyer-wallet.js';
 import { SellerApi } from './seller-api.js';
 
@@ -13,6 +15,8 @@ export interface VigiSocStackProps extends StackProps {
   /** Public address that receives the seller's x402 payments. */
   readonly sellerPayTo: string;
   readonly facilitatorUrl: string;
+  /** Prefix of the Cognito login domain. */
+  readonly loginDomainPrefix: string;
 }
 
 /** VigiSOC on AWS. Resources arrive one step at a time (see README). */
@@ -21,6 +25,8 @@ export class VigiSocStack extends Stack {
   readonly wallet: BuyerWallet;
   readonly seller: SellerApi;
   readonly extrato: dynamodb.Table;
+  readonly acesso: Acesso;
+  readonly buyer: BuyerApi;
 
   constructor(scope: Construct, id: string, props: VigiSocStackProps) {
     super(scope, id, props);
@@ -57,6 +63,16 @@ export class VigiSocStack extends Stack {
         },
       }),
     );
+
+    this.acesso = new Acesso(this, 'Acesso', { domainPrefix: props.loginDomainPrefix });
+    this.buyer = new BuyerApi(this, 'Buyer', {
+      acesso: this.acesso,
+      wallet: this.wallet,
+      extrato: this.extrato,
+      modelId: props.modelId,
+      sellerUrl: this.seller.api.apiEndpoint,
+      sellerPayTo: props.sellerPayTo,
+    });
 
     new CfnOutput(this, 'ExtratoTable', { value: this.extrato.tableName });
     new CfnOutput(this, 'BuyerKeyArn', { value: this.wallet.key.keyArn });
