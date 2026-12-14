@@ -34,6 +34,15 @@ detecta: muda o que chega até o analista.
 - **Falsos positivos descartados** (o ganho) e **ataques deixados passar** (o risco, meta zero).
 - Tempo de triagem e custo por alerta (gasto em USDC de teste informado à parte).
 
+Nos mesmos 40 alertas simulados (28 inofensivos, 12 ataques), com gabarito definido antes
+([evidência 08](docs/evidencias/08-comparacao-kpi.md)):
+
+| Estratégia            | Falsos positivos descartados | Ataques deixados passar | Gasto (USDC de teste) |
+| --------------------- | ---------------------------: | ----------------------: | --------------------: |
+| Escalar tudo          |                           0% |                       0 |                  0,00 |
+| Só o feed mais barato |                          43% |                       1 |                  0,36 |
+| **Agente**            |                      **79%** |                   **0** |                  0,85 |
+
 ## Desenvolvimento
 
 Requisitos: Node 24 (`.nvmrc`), AWS CLI com SSO, [uv](https://docs.astral.sh/uv/) para o pre-commit.
