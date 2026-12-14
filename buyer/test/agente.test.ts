@@ -151,6 +151,16 @@ describe('triar', () => {
     expect(signTypedData).not.toHaveBeenCalled();
   });
 
+  it('does not pay for data that would arrive too late to be used', async () => {
+    // 1000 ms gone, 4000 left: the 1500 ms verdict plus settlement fits, the model's answer does not.
+    const { a, signTypedData } = await montar(
+      [turno(comprar('veredito', NOVO)), turno(responder('escalar', 'media', 0.5))],
+      { tempoMs: 5_000, passoMs: 1_000 },
+    );
+    expect((await triar(a, alerta())).compras[0]?.detalhe).toMatch(/não cabe no prazo/);
+    expect(signTypedData).not.toHaveBeenCalled();
+  });
+
   it('answers "inconclusive, escalate" when the time cap runs out', async () => {
     const { a } = await montar([turno(comprar('feed', NOVO))], { tempoMs: 1_000, passoMs: 1_000 });
     const recibo = await triar(a, alerta());
@@ -158,16 +168,19 @@ describe('triar', () => {
     expect(recibo.recomendacao.motivo).toMatch(/teto de tempo esgotado/);
   });
 
-  it('treats a model call cut by the deadline as inconclusive', async () => {
-    const timeout = Object.assign(new Error('aborted'), { name: 'TimeoutError' });
-    const { a } = await montar([], { falha: timeout });
-    const recibo = await triar(a, alerta());
-    expect(recibo.recomendacao).toMatchObject({
-      acao: 'escalar',
-      inconclusivo: true,
-      motivo: 'inconclusivo: teto de tempo esgotado',
-    });
-  });
+  it.each(['AbortError', 'TimeoutError'])(
+    'treats a model call cut by the deadline (%s) as inconclusive',
+    async (name) => {
+      const timeout = Object.assign(new Error('aborted'), { name });
+      const { a } = await montar([], { falha: timeout });
+      const recibo = await triar(a, alerta());
+      expect(recibo.recomendacao).toMatchObject({
+        acao: 'escalar',
+        inconclusivo: true,
+        motivo: 'inconclusivo: teto de tempo esgotado',
+      });
+    },
+  );
 
   it('answers back malformed tool calls and still escalates if the model never decides', async () => {
     const { a, chamadas } = await montar([
