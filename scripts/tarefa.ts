@@ -14,6 +14,7 @@ import {
   type Recibo,
 } from '../buyer/src/agente.js';
 import { precoAtomico } from '../buyer/src/comprador.js';
+import { TETO_PADRAO, TETO_TEMPO_PADRAO_MS } from '../buyer/src/extrato.js';
 import { kmsSigner } from '../buyer/src/kms-signer.js';
 import { env, extrato, paymentKms } from './lib/config.js';
 
@@ -53,12 +54,18 @@ const agente = {
   },
 };
 
+// Assume the payment role before the clock starts: a Lambda would already hold its credentials.
+await agente.comprador.extrato.lerTeto();
+
 for (const [nome, c] of Object.entries(cenarios).filter(([n]) => nomes.includes(n))) {
   await operador.definirTeto(precoAtomico(`$${c.teto}`));
   await operador.definirTetoTempo(c.tempoS * 1000);
   if (c.limparCache) await limparCache(c.alerta.indicador);
   mostrar(nome, await triar(agente, c.alerta));
 }
+// Leave the shared config at its defaults for whoever runs next.
+await operador.definirTeto(TETO_PADRAO);
+await operador.definirTetoTempo(TETO_TEMPO_PADRAO_MS);
 
 /** Operator-only reset so each scenario starts from the same state (the cache is a feature, not a fixture). */
 async function limparCache(indicador: string): Promise<void> {
