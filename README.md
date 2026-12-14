@@ -87,5 +87,5 @@ Em construção, uma etapa por PR:
 - [ ] Integração x402: ofertas HTTP 402 das três rotas e uma compra confirmada na Base Sepolia (primeira compra local: [evidência 02](docs/evidencias/02-primeira-compra.md))
 - [x] Teste de acesso: `401` sem token, sem criar tarefa nem compra; tarefa rodando com token de convidado ([evidência 06](docs/evidencias/06-acesso-e-api.md))
 - [ ] Carteira e orçamento: custódia no KMS, permissões de assinatura, compra autorizada e compra bloqueada (só a role de pagamento assina: [evidência 01](docs/evidencias/01-sessao-admin-nao-assina.md))
-- [ ] Viabilidade econômica: um endpoint simulado na Base Mainnet, dois volumes, preço de equilíbrio
+- [x] Viabilidade econômica: um endpoint simulado na Base Mainnet, dois volumes, preço de equilíbrio ([evidência 09](docs/evidencias/09-viabilidade.md))
 - [x] Cenários: compra útil, teto insuficiente (0,05 e 0,03), dados gratuitos suficientes (evidências [05](docs/evidencias/05-cenarios-do-agente.md), [06](docs/evidencias/06-acesso-e-api.md) e, pela interface, [07](docs/evidencias/07-interface.md))
