@@ -1,6 +1,8 @@
 // Fictitious threat intelligence. Documentation IP ranges (RFC 5737), `.example` domains
 // (RFC 2606) and made-up vulnerability ids: nothing here describes a real indicator.
 
+import { FEED_COMPARACAO, VEREDITOS_COMPARACAO } from './dados-comparacao.js';
+
 export type Classificacao = 'malicioso' | 'suspeito' | 'benigno';
 
 /** Open-list reputation, refreshed daily: knows only indicators seen before today. */
@@ -9,6 +11,9 @@ export const FEED: Record<string, { reputacao: Classificacao; listas: number; vi
   '198.51.100.23': { reputacao: 'benigno', listas: 0, vistoEm: '2026-10-02' },
   'suporte-cliente.example': { reputacao: 'malicioso', listas: 4, vistoEm: '2026-11-11' },
   '192.0.2.77': { reputacao: 'suspeito', listas: 1, vistoEm: '2026-12-01' },
+  ...Object.fromEntries(
+    FEED_COMPARACAO.map(([i, reputacao, listas, vistoEm]) => [i, { reputacao, listas, vistoEm }]),
+  ),
 };
 
 /** Live verdicts: also covers indicators first seen today. */
@@ -54,6 +59,17 @@ export const VEREDITOS: Record<
     },
   },
 };
+
+for (const [i, veredito, confianca, familia, desde] of VEREDITOS_COMPARACAO) {
+  VEREDITOS[i] = {
+    veredito,
+    confianca,
+    familia,
+    get primeiraVez() {
+      return desde ?? new Date().toISOString().slice(0, 10);
+    },
+  };
+}
 
 /** Active exploitation of (fictitious) vulnerabilities, refreshed daily. */
 export const EXPLORACAO: Record<
