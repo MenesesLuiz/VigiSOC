@@ -44,6 +44,16 @@ uvx pre-commit install            # hooks de pre-commit e commit-msg
 npm run check                     # o mesmo que a CI roda: format, lint, tipos, testes, synth + cdk-nag
 ```
 
+### Interface
+
+```bash
+npm run web                       # abre em http://localhost:5173, falando com a API e o agente na AWS
+```
+
+A página roda local; o agente, a carteira e os dados ficam na AWS. Ela lê do `.env` só quatro endereços públicos.
+O login é na página do Cognito, só para convidados (`npm run convidar -- <email>`). Sem a interface, os mesmos cenários
+rodam pela API publicada com `npm run api -- todos`.
+
 ### Portões de qualidade
 
 Adaptados do repositório do workshop ("a pipeline é a arquitetura"):
