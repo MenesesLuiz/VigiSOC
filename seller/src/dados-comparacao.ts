@@ -1,0 +1,71 @@
+import type { Classificacao } from './dados.js';
+
+// Fictitious answers for the labelled alerts in data/alertas.json (the KPI comparison).
+// On purpose, the suppliers are not perfect: the feed has stale entries and some verdicts are weak.
+
+/** indicator, reputation, number of lists, last seen */
+export const FEED_COMPARACAO: readonly [string, Classificacao, number, string][] = [
+  ['198.51.100.41', 'benigno', 0, '2026-10-11'],
+  ['198.51.100.52', 'benigno', 0, '2026-09-08'],
+  ['videoconferencia-corp.example', 'benigno', 0, '2025-12-02'],
+  ['nota-fiscal-web.example', 'benigno', 0, '2026-06-15'],
+  ['203.0.113.64', 'benigno', 0, '2026-11-04'],
+  ['monitor-disponibilidade.example', 'benigno', 0, '2026-04-20'],
+  ['192.0.2.18', 'benigno', 0, '2026-08-12'],
+  ['biblioteca-codigo.example', 'benigno', 0, '2024-12-09'],
+  ['203.0.113.87', 'malicioso', 9, '2026-11-24'],
+  ['entrega-pendente.example', 'malicioso', 5, '2026-11-13'],
+  ['198.51.100.199', 'malicioso', 6, '2026-11-29'],
+  ['192.0.2.140', 'malicioso', 8, '2026-10-16'],
+  ['198.51.100.77', 'suspeito', 1, '2026-12-04'],
+  ['encurta-link.example', 'suspeito', 2, '2026-07-08'],
+  ['hospedagem-barata.example', 'suspeito', 1, '2026-11-22'],
+  ['203.0.113.120', 'suspeito', 2, '2026-11-12'],
+  ['painel-remoto.example', 'suspeito', 2, '2026-11-30'],
+  ['203.0.113.155', 'suspeito', 1, '2026-12-06'],
+  ['blog-contabilidade.example', 'benigno', 0, '2025-12-10'],
+  ['198.51.100.30', 'malicioso', 3, '2025-12-01'],
+];
+
+/** indicator, verdict, confidence, family, first seen (null means "today", so the cases do not age) */
+export const VEREDITOS_COMPARACAO: readonly [
+  string,
+  Classificacao,
+  number,
+  string | null,
+  string | null,
+][] = [
+  ['198.51.100.41', 'benigno', 0.96, null, '2026-10-10'],
+  ['198.51.100.52', 'benigno', 0.94, null, '2026-09-07'],
+  ['videoconferencia-corp.example', 'benigno', 0.98, null, '2025-12-01'],
+  ['nota-fiscal-web.example', 'benigno', 0.93, null, '2026-06-14'],
+  ['203.0.113.64', 'benigno', 0.91, null, '2026-11-03'],
+  ['monitor-disponibilidade.example', 'benigno', 0.97, null, '2026-04-19'],
+  ['192.0.2.18', 'benigno', 0.9, null, '2026-08-11'],
+  ['biblioteca-codigo.example', 'benigno', 0.98, null, '2024-12-08'],
+  ['203.0.113.87', 'malicioso', 0.98, 'BotnetFicticia', '2026-11-23'],
+  ['entrega-pendente.example', 'malicioso', 0.95, 'PhishingFicticio', '2026-11-12'],
+  ['198.51.100.199', 'malicioso', 0.96, 'VarreduraFicticia', '2026-11-28'],
+  ['192.0.2.140', 'malicioso', 0.97, 'LoaderFicticio', '2026-10-15'],
+  ['198.51.100.77', 'benigno', 0.9, null, '2026-12-03'],
+  ['encurta-link.example', 'benigno', 0.87, null, '2026-07-07'],
+  ['hospedagem-barata.example', 'benigno', 0.89, null, '2026-11-21'],
+  ['203.0.113.120', 'benigno', 0.86, null, '2026-11-11'],
+  ['painel-remoto.example', 'malicioso', 0.92, 'AcessoRemotoFicticio', '2026-11-29'],
+  ['203.0.113.155', 'malicioso', 0.9, 'LadraoFicticio', '2026-12-05'],
+  ['campanha-natal-loja.example', 'benigno', 0.92, null, null],
+  ['evento-fornecedor.example', 'benigno', 0.9, null, null],
+  ['cdn-portal-noticias.example', 'benigno', 0.95, null, null],
+  ['198.51.100.210', 'benigno', 0.91, null, null],
+  ['assinatura-digital-novo.example', 'benigno', 0.93, null, null],
+  ['192.0.2.201', 'benigno', 0.88, null, null],
+  ['teste-velocidade.example', 'benigno', 0.94, null, null],
+  ['suporte-conta-bancaria.example', 'malicioso', 0.96, 'PhishingFicticio', null],
+  ['203.0.113.230', 'malicioso', 0.93, 'LoaderFicticio', null],
+  ['198.51.100.240', 'suspeito', 0.55, null, null],
+  ['192.0.2.222', 'suspeito', 0.5, null, null],
+  ['sincroniza-arquivos.example', 'suspeito', 0.6, null, null],
+  ['203.0.113.244', 'benigno', 0.55, null, null],
+  ['blog-contabilidade.example', 'malicioso', 0.91, 'LoaderFicticio', '2025-12-09'],
+  ['198.51.100.30', 'benigno', 0.9, null, '2025-11-30'],
+];
