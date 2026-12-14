@@ -178,6 +178,16 @@ export class Extrato {
     );
   }
 
+  /** Signed but with no proof of the outcome: the reservation stays held, so the cap still counts it. */
+  async marcarPendente(
+    tarefaId: string,
+    reservaId: string,
+    valor: bigint,
+    motivo: string,
+  ): Promise<void> {
+    await this.registrar(tarefaId, 'pendente', { reservaId, valor, motivo });
+  }
+
   private async mover(
     tarefaId: string,
     update: string,

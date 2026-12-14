@@ -74,8 +74,8 @@ export async function pagarCompra(
   { tarefaId, rota, reservaId, valor }: CompraReservada,
   params: Parametros = {},
 ): Promise<Compra> {
-  const reserva = { reservaId };
   let recusa = null as string | null; // set inside the hook, read after the request
+  let assinado = false as boolean;
   const client = new x402Client()
     .setSpendControls({ maxAmountPerPayment: MAXIMO_POR_PAGAMENTO })
     .register(REDE, new ExactEvmScheme(c.signer))
@@ -85,7 +85,17 @@ export async function pagarCompra(
         valor,
       });
       return Promise.resolve(recusa ? { abort: true as const, reason: recusa } : undefined);
+    })
+    .onAfterPaymentCreation(() => {
+      assinado = true;
+      return Promise.resolve();
     });
+
+  // No answer is not proof of no payment: only a final failure gives the money back to the cap.
+  const devolver = (semCobranca: boolean, motivo: string) =>
+    semCobranca
+      ? c.extrato.liberar(tarefaId, reservaId, valor, motivo)
+      : c.extrato.marcarPendente(tarefaId, reservaId, valor, motivo);
 
   const [metodo = 'GET', caminho = ''] = rota.split(' ');
   const url = new URL(caminho, c.sellerUrl);
@@ -102,10 +112,13 @@ export async function pagarCompra(
     const liquidacao = comprovante ? decodePaymentResponseHeader(comprovante) : null;
     if (!res.ok || !liquidacao?.success) {
       const motivo = `seller respondeu HTTP ${String(res.status)} sem liquidação${motivoDaFalha(liquidacao, res)}`;
-      await c.extrato.liberar(tarefaId, reserva.reservaId, valor, motivo);
+      const falhaFinal = liquidacao
+        ? !liquidacao.success && liquidacao.errorReason !== 'settlement_pending'
+        : res.status === 402;
+      await devolver(falhaFinal || !assinado, motivo);
       return { status: 'falhou', motivo };
     }
-    await c.extrato.confirmar(tarefaId, reserva.reservaId, valor, liquidacao.transaction);
+    await c.extrato.confirmar(tarefaId, reservaId, valor, liquidacao.transaction);
     return {
       status: 'comprado',
       dados: await res.json(),
@@ -114,7 +127,7 @@ export async function pagarCompra(
     };
   } catch (error) {
     const motivo = recusa ?? (error instanceof Error ? error.message : String(error));
-    await c.extrato.liberar(tarefaId, reserva.reservaId, valor, motivo);
+    await devolver(!assinado, motivo);
     return recusa ? { status: 'bloqueado', motivo } : { status: 'falhou', motivo };
   }
 }
