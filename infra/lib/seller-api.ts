@@ -1,5 +1,5 @@
 import { CfnOutput, Duration, RemovalPolicy, Validations } from 'aws-cdk-lib';
-import { HttpApi, LogGroupLogDestination } from 'aws-cdk-lib/aws-apigatewayv2';
+import { CorsHttpMethod, HttpApi, LogGroupLogDestination } from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -48,6 +48,8 @@ export class SellerApi extends Construct {
       description: 'VigiSOC seller (x402, Base Sepolia)',
       defaultIntegration: new HttpLambdaIntegration('Seller', this.fn),
       createDefaultStage: false,
+      // Public catalog, no cookies: any page may read it.
+      corsPreflight: { allowOrigins: ['*'], allowMethods: [CorsHttpMethod.GET] },
     });
     const accessLogs = new logs.LogGroup(this, 'AccessLogs', {
       retention: logs.RetentionDays.ONE_WEEK,
