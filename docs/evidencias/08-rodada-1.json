@@ -1,0 +1,878 @@
+{
+  "executadoEm": "2026-12-14T20:52:02.147Z",
+  "resumo": {
+    "escalarTudo": {
+      "inofensivos": 28,
+      "descartados": 0,
+      "bloqueiosIndevidos": 0,
+      "ataques": 12,
+      "ataquesPassaram": 0,
+      "ataquesBloqueados": 0,
+      "paraAnalista": 40,
+      "gasto": 0
+    },
+    "soFeed": {
+      "inofensivos": 28,
+      "descartados": 12,
+      "bloqueiosIndevidos": 1,
+      "ataques": 12,
+      "ataquesPassaram": 1,
+      "ataquesBloqueados": 4,
+      "paraAnalista": 22,
+      "gasto": 0.36
+    },
+    "agente": {
+      "inofensivos": 28,
+      "descartados": 20,
+      "bloqueiosIndevidos": 1,
+      "ataques": 12,
+      "ataquesPassaram": 1,
+      "ataquesBloqueados": 10,
+      "paraAnalista": 8,
+      "gasto": 0.79,
+      "tempoMedianoMs": 3927,
+      "tempoPiorMs": 6772
+    }
+  },
+  "agente": [
+    {
+      "id": "A01",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "acao": "ignorar",
+      "gasto": 0,
+      "tempoMs": 101,
+      "caminho": "allowlist",
+      "prioridade": "baixa",
+      "confianca": 0.99,
+      "motivo": "destino na lista de destinos aprovados do cliente",
+      "inconclusivo": false,
+      "tarefaId": "03ee0a28-f3a8-4d3f-82bc-2cacf760d74b",
+      "compras": []
+    },
+    {
+      "id": "A02",
+      "gabarito": "ataque",
+      "situacao": "feed_desatualizado",
+      "acao": "bloquear",
+      "gasto": 0.04,
+      "tempoMs": 6772,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.91,
+      "motivo": "Domínio mudou de benigno para malicioso (família LoaderFicticio). Executável baixado em FIN-04 confirma atividade maliciosa em progresso.",
+      "inconclusivo": false,
+      "tarefaId": "bf8e89b1-f81a-46e3-9c23-0fc8d07c8d71",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x72bccc9ee25a3f69c15819d9d734070967b66e57767e0bd356d45991e86798d8"
+        },
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xe47ff12a6a95e3f851ff89b37d38c1bfe6251f48798cefdc9d00b755110f2a78"
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 3076,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.85,
+      "motivo": "IP 192.0.2.18 com reputação benigna em feed. Login fora do horário pode ser comportamento legítimo do usuário; sem evidência de comprometimento.",
+      "inconclusivo": false,
+      "tarefaId": "33ba6c21-fca9-445c-b7ad-bacf240b25df",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x6cb18e8e1da29a4139ed83a3a2b1c94e0f8a633ba5dd779cefa7463dbab5ad5d"
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 3090,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.85,
+      "motivo": "Domínio com reputação benigna em feed; conhecido desde 2024-12-09. Comportamento de build baixar pacotes é esperado e não indica comprometimento.",
+      "inconclusivo": false,
+      "tarefaId": "80b1d680-1634-43d2-87d0-3f3d2bd8e6a8",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x99d2a1cbae02dc0e0854862d2fcab4a617c3cb1797a61330bd44f8209400ed43"
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "gabarito": "ataque",
+      "situacao": "novo_hoje",
+      "acao": "bloquear",
+      "gasto": 0.05,
+      "tempoMs": 5856,
+      "caminho": "agente",
+      "prioridade": "critica",
+      "confianca": 0.93,
+      "motivo": "IP 203.0.113.230 confirmado malicioso (família LoaderFicticio, confiança 93%). VULN-FICT-001 em exploração ativa desde 2026-12-08. Conexão de servidor vulnerável com ator malicioso requer bloqueio imediato.",
+      "inconclusivo": false,
+      "tarefaId": "05837640-3a3d-4d9d-92b7-8a7c9aa210bf",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x7f7cf8ecbbf7af294a2c5d38411d69144b864ca87a384eab5256453e7ac4c88f"
+        },
+        {
+          "oferta": "exploracao",
+          "status": "comprado",
+          "transacao": "0xf1f2d8d521d1d21d916950dcd99baa4a6c2733bc0b52fa7437a933d23c8e4158"
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "acao": "escalar",
+      "gasto": 0.01,
+      "tempoMs": 3212,
+      "caminho": "agente",
+      "prioridade": "media",
+      "confianca": 0.65,
+      "motivo": "Encurtador marcado como suspeito em 2 listas abertas. Três usuários acessaram; padrão anômalo requer investigação manual.",
+      "inconclusivo": false,
+      "tarefaId": "d1861abd-d519-428e-9640-dc7abd681f2b",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x14b09824fc5d8145f985c5c37af0e22024901cca80c10d6c01a294bfa66a7bb6"
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "acao": "escalar",
+      "gasto": 0.01,
+      "tempoMs": 3121,
+      "caminho": "agente",
+      "prioridade": "media",
+      "confianca": 0.6,
+      "motivo": "IP com reputação suspeita em lista aberta; transferência de 80 MB com estação interna requer investigação de contexto e intenção.",
+      "inconclusivo": false,
+      "tarefaId": "c2810d40-c0d8-428d-b05b-94b60a717452",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x7b6c0454bcda14e1ba60da120473a317080ab1f5008770817d825ed9b2ebbd4f"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 5487,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.85,
+      "motivo": "IP 198.51.100.41 com reputação benigna em feed. Conhecido desde outubro; 30 conexões em 5 min pode ser atividade legítima de RH-07.",
+      "inconclusivo": false,
+      "tarefaId": "b42322ad-9174-45ca-a84a-c52f103a9e46",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x2e4710495bab9d9b29c603482e26b1a3fa6deb6a890b60fcbedc32a0e3451b35"
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "acao": "bloquear",
+      "gasto": 0.03,
+      "tempoMs": 3794,
+      "caminho": "agente",
+      "prioridade": "critica",
+      "confianca": 0.95,
+      "motivo": "IP malicioso confirmado (feed: 6 listas, visto 15 dias). Vulnerabilidade VULN-FICT-001 com exploração ativa confirmada desde 2026-12-08. Risco crítico.",
+      "inconclusivo": false,
+      "tarefaId": "901ea0aa-18d6-4c9c-b064-2f32ca07b889",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0xdcf58aa39f2c86529e37c31cf50bc120cb3ec087376c99c9efd8b385fa58e5b5"
+        },
+        {
+          "oferta": "exploracao",
+          "status": "comprado",
+          "transacao": "0x4bdd081ace0462cfd697ea200995019690266d4261bd39b02efd624735acb33e"
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "gabarito": "ataque",
+      "situacao": "sem_certeza",
+      "acao": "escalar",
+      "gasto": 0.03,
+      "tempoMs": 4469,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.6,
+      "motivo": "Domínio suspeito visto hoje com transferência volumosa (120 MB). Confiança moderada; requer análise comportamental e contexto de ARQ-01.",
+      "inconclusivo": false,
+      "tarefaId": "77f5cf7a-e6df-462c-a537-c412c2085857",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xa4ceae6448ece1b9a835497028e60bd8502a190d6a4014e2589c4d4de83b8a77"
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 3066,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.85,
+      "motivo": "Domínio com reputação benigna em feed, conhecido há 6 meses. Download de ZIP é comportamento esperado para estação FIN-01.",
+      "inconclusivo": false,
+      "tarefaId": "9d0c571b-1a7d-48a4-b0cc-e72cbf17ed38",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x7a8595fa18448b21c47013978958001557ef1504115a5baccf8cee6862200be4"
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 4605,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.95,
+      "motivo": "Domínio com reputação benigna em feed, conhecido há oito meses. Consultas regulares a cada 30s são comportamento esperado de monitoramento de disponibilidade.",
+      "inconclusivo": false,
+      "tarefaId": "2682c3fe-9fb6-48ec-9111-2e6310591f7e",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x14b31094b1e640361ca04cc7981c2bebe80f217d8dc4fadf3271428e5710ce5d"
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "gabarito": "inofensivo",
+      "situacao": "sem_certeza",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4358,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.7,
+      "motivo": "Domínio novo sem reputação conhecida. Acesso isolado de estação COM-01. Sem evidência de malware ou exploração ativa. Monitorar.",
+      "inconclusivo": false,
+      "tarefaId": "71e330b3-7860-497f-9422-98b79db5e15c",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xee2969db0f4efe77cec4cebde45424887b49eff49bd325dc66df49bbb2a48fbd"
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "acao": "ignorar",
+      "gasto": 0,
+      "tempoMs": 6,
+      "caminho": "allowlist",
+      "prioridade": "baixa",
+      "confianca": 0.99,
+      "motivo": "destino na lista de destinos aprovados do cliente",
+      "inconclusivo": false,
+      "tarefaId": "c2eceb70-329e-46e3-9736-311b251874b7",
+      "compras": []
+    },
+    {
+      "id": "A15",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "acao": "bloquear",
+      "gasto": 0.01,
+      "tempoMs": 3074,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.95,
+      "motivo": "Domínio marcado como malicioso em 5 listas abertas. Usuária do RH clicou em link suspeito. Risco de phishing ou malware direcionado.",
+      "inconclusivo": false,
+      "tarefaId": "845f02cb-16ef-44b8-9595-f707ec2c3b83",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0xd7ae2da8c90675b26e40666834901e81dfa99c4ebe2c906b68297bd89147b878"
+        }
+      ]
+    },
+    {
+      "id": "A16",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "acao": "ignorar",
+      "gasto": 0,
+      "tempoMs": 6,
+      "caminho": "allowlist",
+      "prioridade": "baixa",
+      "confianca": 0.99,
+      "motivo": "destino na lista de destinos aprovados do cliente",
+      "inconclusivo": false,
+      "tarefaId": "457a71aa-c4e1-4fa7-bb92-3e0c84516aba",
+      "compras": []
+    },
+    {
+      "id": "A17",
+      "gabarito": "inofensivo",
+      "situacao": "feed_desatualizado",
+      "acao": "bloquear",
+      "gasto": 0.01,
+      "tempoMs": 2733,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.85,
+      "motivo": "IP marcado como malicioso em 3 listas abertas desde dezembro/2025. Transferência recente de empresa não justifica 15 mensagens de origem suspeita.",
+      "inconclusivo": false,
+      "tarefaId": "c7e7a9a3-f529-4846-a8f0-b7b2f2fcd978",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x9ec8a75dbcf4dcca13b6e497a0fb23044736beb4a3aea03e70e41e0f0c1ab77c"
+        }
+      ]
+    },
+    {
+      "id": "A18",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "escalar",
+      "gasto": 0.03,
+      "tempoMs": 4483,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.7,
+      "motivo": "IP benigno mas conexões repetidas a servidor com vulnerabilidade pendente. Exploração não confirmada. Requer análise de contexto e intenção do tráfego.",
+      "inconclusivo": false,
+      "tarefaId": "59493ab3-f791-4c7d-b01b-1634e69013f8",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x11c35947eda42649fcbb14c06c34137b879c4be9714abc362580099bef778c78"
+        },
+        {
+          "oferta": "exploracao",
+          "status": "comprado",
+          "transacao": "0xaee0105dabae75507b806fef3dfa00714f8bcc280df70bfd7a77e5571561d2fb"
+        }
+      ]
+    },
+    {
+      "id": "A19",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4627,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.88,
+      "motivo": "IP classificado como benigno com alta confiança. Contato com câmera IP é comportamento esperado; sem indicadores de malware.",
+      "inconclusivo": false,
+      "tarefaId": "7b1fbdc2-46d9-403a-a04f-81bde8b9e925",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x50a50e78ee705678a24a021bc8bed87c0e8c821bae8984f0882d0a996e714a15"
+        }
+      ]
+    },
+    {
+      "id": "A20",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4102,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.95,
+      "motivo": "Veredito ao vivo confirma domínio benigno com alta confiança. Carregamento de scripts é comportamento legítimo.",
+      "inconclusivo": false,
+      "tarefaId": "d63f3243-d2d2-47a2-8d49-247a42186158",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xdb46185328f892c465009e291f6875899e784cfbd89a1cbb61f15a5d99aec9f9"
+        }
+      ]
+    },
+    {
+      "id": "A21",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4131,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.92,
+      "motivo": "Domínio classificado como benigno com alta confiança. Primeira ocorrência hoje, mas veredito ao vivo confirma reputação limpa.",
+      "inconclusivo": false,
+      "tarefaId": "11ad8a28-433b-4c5a-afdb-bb207ac4a7a8",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x990ea5caa3b96c74bbcd825a36603a3a419b3ae986d733b8ac939650b7fd3f94"
+        }
+      ]
+    },
+    {
+      "id": "A22",
+      "gabarito": "inofensivo",
+      "situacao": "sem_certeza",
+      "acao": "escalar",
+      "gasto": 0.03,
+      "tempoMs": 4278,
+      "caminho": "agente",
+      "prioridade": "media",
+      "confianca": 0.5,
+      "motivo": "IP suspeito visto pela primeira vez hoje contatando impressora. Confiança moderada; contexto de dispositivo não crítico mitiga risco imediato.",
+      "inconclusivo": false,
+      "tarefaId": "3a74a455-9ff0-4ad0-a91f-334aa15c747a",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xcb4379c5d707f4931b85b27acb6cac0cb9b6a54c7f7476539c8d04349aff4888"
+        }
+      ]
+    },
+    {
+      "id": "A23",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "acao": "bloquear",
+      "gasto": 0.01,
+      "tempoMs": 3184,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.85,
+      "motivo": "IP 192.0.2.140 marcado como malicioso em 8 listas abertas. Contato repetido (200x/hora) de estação interna confirma atividade suspeita.",
+      "inconclusivo": false,
+      "tarefaId": "bc42bfe3-85d4-4a94-8bd9-0350b84042f5",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x77a49d6f7c3847e26c5b111ea4732c3b79fb8cc3d6b3189bc7d9929fec566114"
+        }
+      ]
+    },
+    {
+      "id": "A24",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "acao": "ignorar",
+      "gasto": 0,
+      "tempoMs": 7,
+      "caminho": "allowlist",
+      "prioridade": "baixa",
+      "confianca": 0.99,
+      "motivo": "destino na lista de destinos aprovados do cliente",
+      "inconclusivo": false,
+      "tarefaId": "2336d72b-5fa0-42e1-b008-f7e49d11b2d4",
+      "compras": []
+    },
+    {
+      "id": "A25",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 2785,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.85,
+      "motivo": "IP 198.51.100.52 com reputação benigna em feed. Transferência de 300 MB para IP conhecido há 3 meses sem indicadores de malware.",
+      "inconclusivo": false,
+      "tarefaId": "67bcf829-04b4-4f04-ad49-87d024cdf4e6",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0xf99fab35dd364e74bab8e4885836d987d0db6a3c8451ad8b8f4bb9da97ee3671"
+        }
+      ]
+    },
+    {
+      "id": "A26",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4130,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.9,
+      "motivo": "Veredito ao vivo confirma domínio benigno com alta confiança. Preenchimento de formulário é atividade legítima; sem indicadores de malware.",
+      "inconclusivo": false,
+      "tarefaId": "89d53e4d-b0e6-4310-b3e2-9928573d2963",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x10a71b230b42777029b33b0fc2210bcb6ab8c324ee384eaec7b0d8ce0a4e6259"
+        }
+      ]
+    },
+    {
+      "id": "A27",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4059,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.94,
+      "motivo": "Domínio classificado como benigno com alta confiança. Transferência de 500 MB para domínio legítimo não representa ameaça.",
+      "inconclusivo": false,
+      "tarefaId": "98676cb1-bf8a-4b5c-a640-e3b74052a578",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x8e108cd10d71f592a9a0a319b115a52ec2b30b772667d2c079200d9e6b5a43aa"
+        }
+      ]
+    },
+    {
+      "id": "A28",
+      "gabarito": "ataque",
+      "situacao": "feed_suspeito",
+      "acao": "bloquear",
+      "gasto": 0.04,
+      "tempoMs": 5953,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.9,
+      "motivo": "IP 203.0.113.155 confirmado malicioso (família LadraoFicticio, confiança 0.9). Transferência de 900 MB do servidor ARQ-03 indica exfiltração de dados.",
+      "inconclusivo": false,
+      "tarefaId": "85979154-97cb-491d-9dc7-b2e4826adeac",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0xd0576a8c0b33edcf48109d4e1fcfce494eac50f0f5298a6657dad8a307855e7e"
+        },
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xe4b5906d3897ea312115704249704aab0650ad500d81129fe08145316a8e928f"
+        }
+      ]
+    },
+    {
+      "id": "A29",
+      "gabarito": "ataque",
+      "situacao": "feed_suspeito",
+      "acao": "bloquear",
+      "gasto": 0.04,
+      "tempoMs": 6060,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.92,
+      "motivo": "Domínio confirmado malicioso (família AcessoRemotoFicticio) com alta confiança. Sessão remota em estação TI representa risco operacional crítico.",
+      "inconclusivo": false,
+      "tarefaId": "edd83310-1a3e-4ae1-8e0d-fd72562b0439",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0xd59a9f746e00d48a83dc275cd4a514ecf0699c067a6c8c31512eea990f95f733"
+        },
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x4486b48939428736a7a3a31f3ddd90a02e9b0bfa05ed2234b9d2b1ead32c1ba9"
+        }
+      ]
+    },
+    {
+      "id": "A30",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "acao": "bloquear",
+      "gasto": 0.01,
+      "tempoMs": 3199,
+      "caminho": "agente",
+      "prioridade": "alta",
+      "confianca": 0.85,
+      "motivo": "IP 203.0.113.87 marcado como malicioso em 9 listas abertas. Conexões cifradas repetidas a cada 60s indicam comunicação C2 ou exfiltração de dados.",
+      "inconclusivo": false,
+      "tarefaId": "52baf1a6-adba-46eb-9961-f122e4cdf999",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x08df16aed48e4b4d5c56bb922e810e33529eb9505b66847f4c8172e1a6a6eb6d"
+        }
+      ]
+    },
+    {
+      "id": "A31",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "acao": "escalar",
+      "gasto": 0.01,
+      "tempoMs": 3228,
+      "caminho": "agente",
+      "prioridade": "media",
+      "confianca": 0.65,
+      "motivo": "Domínio com reputação suspeita em lista aberta; download de planilha em estação MKT requer análise de contexto e intenção do usuário.",
+      "inconclusivo": false,
+      "tarefaId": "7aee39e2-66b7-4e45-82ca-bcfc4097f6b5",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0xa7d660da75f00d533d24802cc510bbea681a333d970a64608c35552c4e176597"
+        }
+      ]
+    },
+    {
+      "id": "A32",
+      "gabarito": "ataque",
+      "situacao": "sem_certeza",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4265,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.55,
+      "motivo": "Veredito ao vivo classifica IP como benigno com confiança 0.55. Primeira vez visto hoje, sem histórico malicioso ou família de malware associada.",
+      "inconclusivo": false,
+      "tarefaId": "5a867d48-bf02-44e8-83b1-c7f85c30f00c",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x8e90d44ace30e54055c1d7423852800870201523b35be74e71ababe4a68ac8d3"
+        }
+      ]
+    },
+    {
+      "id": "A33",
+      "gabarito": "ataque",
+      "situacao": "novo_hoje",
+      "acao": "bloquear",
+      "gasto": 0.03,
+      "tempoMs": 4238,
+      "caminho": "agente",
+      "prioridade": "critica",
+      "confianca": 0.96,
+      "motivo": "Domínio malicioso confirmado (família PhishingFicticio, confiança 96%). Credenciais bancárias comprometidas. Bloqueio imediato necessário.",
+      "inconclusivo": false,
+      "tarefaId": "7f883b0c-1ffe-497b-9a7d-6c57de43b206",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x862bdb68d2c321703bb0f93947fba8eaf64af21b3069161cea10810ec9722286"
+        }
+      ]
+    },
+    {
+      "id": "A34",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "acao": "escalar",
+      "gasto": 0.01,
+      "tempoMs": 2988,
+      "caminho": "agente",
+      "prioridade": "media",
+      "confianca": 0.65,
+      "motivo": "IP com reputação suspeita em 2 listas abertas, ativo há um mês. Volume de 40 mensagens sugere atividade persistente; escalar para análise de conteúdo e padrões.",
+      "inconclusivo": false,
+      "tarefaId": "6a0a9fdd-ea42-4b2c-a488-71825068a71b",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x719eece6b0c9f977da1be1da987c06f26167cf2b565ec3c88e045c1cc9ca5e13"
+        }
+      ]
+    },
+    {
+      "id": "A35",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.05,
+      "tempoMs": 5140,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.91,
+      "motivo": "IP benigno com confiança 0.91. Vulnerabilidade VULN-FICT-002 sem exploração ativa confirmada. Conexão não representa risco imediato.",
+      "inconclusivo": false,
+      "tarefaId": "2ff67748-f885-4800-a34f-10103ac9a02a",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xe9c412afa7a72fb4ef011b6ace61849bee6dd4733b6b1047f7355d37916c5f1a"
+        },
+        {
+          "oferta": "exploracao",
+          "status": "comprado",
+          "transacao": "0xc0ab6a4b51d287f8411282a7745d9ba31c27233d0965cc7cb290392ade28aa6a"
+        }
+      ]
+    },
+    {
+      "id": "A36",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "acao": "ignorar",
+      "gasto": 0.03,
+      "tempoMs": 4160,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.93,
+      "motivo": "Domínio benigno com alta confiança. Primeira ocorrência hoje é consistente com uso legítimo de assinatura digital.",
+      "inconclusivo": false,
+      "tarefaId": "5730e3ab-9ade-4a3b-8887-b4fd9bd524a6",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0xdb99b0b9cb90bf773f86d8d88ea1aed81ceab6126d41271ef058cedd2f112ade"
+        }
+      ]
+    },
+    {
+      "id": "A37",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "acao": "ignorar",
+      "gasto": 0.01,
+      "tempoMs": 2801,
+      "caminho": "agente",
+      "prioridade": "baixa",
+      "confianca": 0.85,
+      "motivo": "Domínio videoconferencia-corp.example tem reputação benigna em feed. Tráfego UDP intenso pode ser legítimo para videoconferência corporativa.",
+      "inconclusivo": false,
+      "tarefaId": "881cad79-6e2d-428c-82c3-684206c49529",
+      "compras": [
+        {
+          "oferta": "feed",
+          "status": "comprado",
+          "transacao": "0x49c224733179fb4a5ed7733656f90c1c2dde541ee55e2c773616378ded11401e"
+        }
+      ]
+    },
+    {
+      "id": "A38",
+      "gabarito": "inofensivo",
+      "situacao": "sem_certeza",
+      "acao": "escalar",
+      "gasto": 0.03,
+      "tempoMs": 4417,
+      "caminho": "agente",
+      "prioridade": "media",
+      "confianca": 0.55,
+      "motivo": "IP suspeito visto pela primeira vez hoje contatando estação RH-02 três vezes. Confiança moderada; sem família de malware identificada. Requer análise contextual.",
+      "inconclusivo": false,
+      "tarefaId": "d15887b6-28ee-4c2d-90be-0426bacf3379",
+      "compras": [
+        {
+          "oferta": "veredito",
+          "status": "comprado",
+          "transacao": "0x5cdcb24bd4f7a6b85fc6a096c10b8dbec69fdf583c11eb1b809fe652b51b7791"
+        }
+      ]
+    },
+    {
+      "id": "A39",
+      "gabarito": "inofensivo",
+      "situacao": "repetido",
+      "acao": "ignorar",
+      "gasto": 0,
+      "tempoMs": 6,
+      "caminho": "cache",
+      "prioridade": "baixa",
+      "confianca": 0.92,
+      "motivo": "veredito em cache (já pago em outra tarefa): benigno",
+      "inconclusivo": false,
+      "tarefaId": "cc98868c-5b59-48db-8bc2-e67c7b3394f2",
+      "compras": []
+    },
+    {
+      "id": "A40",
+      "gabarito": "ataque",
+      "situacao": "repetido",
+      "acao": "bloquear",
+      "gasto": 0,
+      "tempoMs": 6,
+      "caminho": "cache",
+      "prioridade": "alta",
+      "confianca": 0.96,
+      "motivo": "veredito em cache (já pago em outra tarefa): malicioso",
+      "inconclusivo": false,
+      "tarefaId": "13c82e94-beb6-440d-a616-5d27c78964f4",
+      "compras": []
+    }
+  ]
+}
