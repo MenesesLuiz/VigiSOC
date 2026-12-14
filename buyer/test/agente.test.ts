@@ -147,7 +147,7 @@ describe('triar', () => {
     const recibo = await triar(a, alerta());
     expect(recibo.compras[0]?.status).toBe('bloqueado');
     expect(recibo.compras[0]?.detalhe).toMatch(/não cabe no prazo/);
-    expect(recibo.recomendacao.acao).toBe('escalar');
+    expect(recibo.recomendacao).toMatchObject({ acao: 'escalar', inconclusivo: true });
     expect(signTypedData).not.toHaveBeenCalled();
   });
 
