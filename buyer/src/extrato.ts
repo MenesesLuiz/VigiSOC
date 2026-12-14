@@ -96,8 +96,8 @@ export class Extrato {
   }
 
   /** Opens the task budget with a snapshot of the current cap; later cap changes do not affect it. */
-  async abrir(tarefaId: string): Promise<bigint> {
-    const teto = await this.lerTeto();
+  async abrir(tarefaId: string, teto?: bigint): Promise<bigint> {
+    teto ??= await this.lerTeto();
     await this.doc.send(
       new PutCommand({
         TableName: this.tabela,
