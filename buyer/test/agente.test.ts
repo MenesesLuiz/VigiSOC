@@ -1,6 +1,7 @@
 import type { ConverseCommandInput, ConverseCommandOutput } from '@aws-sdk/client-bedrock-runtime';
 import { describe, expect, it } from 'vitest';
 import { OFERTAS } from '../../seller/src/app.js';
+import { VEREDITOS } from '../../seller/src/dados.js';
 import { triar, type Agente, type Converse } from '../src/agente.js';
 import { cenario } from './helpers.js';
 
@@ -112,6 +113,39 @@ describe('triar', () => {
 
     // Asked to ignore the cache, it goes back to the model and the caps.
     expect((await triar(a, alerta(), { semCache: true })).caminho).toBe('agente');
+  });
+
+  it.each([
+    ['weak benign verdict', 'fraco.example', ['veredito'], 'escalar'],
+    ['malicious verdict', NOVO, ['veredito'], 'escalar'],
+    ['no data at all', 'sem-dados.example', ['veredito'], 'escalar'],
+    ['suspicious in the feed', '192.0.2.77', ['feed'], 'escalar'],
+    ['nothing bought', NOVO, [], 'escalar'],
+    ['strong benign verdict', 'relatorios-nuvem.example', ['veredito'], 'ignorar'],
+    ['benign in the feed', '198.51.100.23', ['feed'], 'ignorar'],
+    ['benign verdict over a suspicious feed', '192.0.2.77', ['feed', 'veredito'], 'ignorar'],
+  ])('lets the model ignore an alert only with paid evidence: %s', async (_, ip, ofertas, acao) => {
+    VEREDITOS['fraco.example'] = {
+      veredito: 'benigno',
+      confianca: 0.55,
+      familia: null,
+      primeiraVez: '2026-12-14',
+    };
+    const { a } = await montar([
+      ...(ofertas.length > 0 ? [turno(...ofertas.map((o) => comprar(o, ip)))] : []),
+      turno(responder('ignorar', 'baixa')),
+    ]);
+    const { recomendacao } = await triar(a, { indicador: ip, descricao: 'x' });
+    expect(recomendacao.acao).toBe(acao);
+    if (acao === 'escalar') expect(recomendacao.motivo).toMatch(/^Escalado por regra/);
+  });
+
+  it('does not accept evidence about another indicator', async () => {
+    const { a } = await montar([
+      turno(comprar('veredito', 'relatorios-nuvem.example')),
+      turno(responder('ignorar', 'baixa')),
+    ]);
+    expect((await triar(a, alerta())).recomendacao.acao).toBe('escalar');
   });
 
   it('with a 0.03 cap, buys the verdict and blocks the exploitation check before signing', async () => {
