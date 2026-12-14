@@ -164,7 +164,17 @@ const FERRAMENTAS: Tool[] = [
 ];
 
 /** Triage one alert: free fast path first, then the model buys what it needs within both caps. */
-export async function triar(a: Agente, alerta: Alerta, solicitante?: string): Promise<Recibo> {
+export interface OpcoesDaTarefa {
+  readonly solicitante?: string;
+  /** Skip verdicts already paid for and decide from scratch. The caps still apply. */
+  readonly semCache?: boolean;
+}
+
+export async function triar(
+  a: Agente,
+  alerta: Alerta,
+  { solicitante, semCache = false }: OpcoesDaTarefa = {},
+): Promise<Recibo> {
   const agora = a.agora ?? Date.now;
   const margem = (a.margemLiquidacaoMs ?? 1_500) + MARGEM_RESPOSTA_MS;
   const extrato = a.comprador.extrato;
@@ -174,7 +184,7 @@ export async function triar(a: Agente, alerta: Alerta, solicitante?: string): Pr
   const [tetoTempoMs, teto, cache] = await Promise.all([
     extrato.lerTetoTempo(),
     extrato.lerTeto(),
-    extrato.lerCache(indicador),
+    semCache ? null : extrato.lerCache(indicador),
   ]);
   const prazo = inicio + tetoTempoMs;
   const compras: ItemCompra[] = [];

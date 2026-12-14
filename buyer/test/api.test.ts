@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Alerta, Recibo } from '../src/agente.js';
+import type { Alerta, OpcoesDaTarefa, Recibo } from '../src/agente.js';
 import { apiConfig, apiTarefas } from '../src/api.js';
 import { Extrato } from '../src/extrato.js';
 import { FakeDynamo } from './fake-dynamo.js';
@@ -10,8 +10,8 @@ const ALERTA = { indicador: 'cdn-atualiza.example', descricao: 'conexão nova' }
 function montar(claims: Record<string, unknown> | undefined = ACESSO) {
   const db = new FakeDynamo();
   const extrato = new Extrato(db, 'T');
-  const triar = vi.fn((alerta: Alerta, solicitante: string) =>
-    Promise.resolve({ tarefaId: 't', alerta, solicitante } as unknown as Recibo),
+  const triar = vi.fn((alerta: Alerta, opcoes: OpcoesDaTarefa) =>
+    Promise.resolve({ tarefaId: 't', alerta, ...opcoes } as unknown as Recibo),
   );
   const deps = { extrato, claims: () => claims };
   return { db, extrato, triar, tarefas: apiTarefas({ ...deps, triar }), config: apiConfig(deps) };
@@ -46,8 +46,10 @@ describe('tasks', () => {
     expect((await tarefas.request('/tarefas', json('POST', corpo))).status).toBe(201);
     expect(triar).toHaveBeenCalledWith(
       { ...ALERTA, vulnerabilidade: 'VULN-FICT-001' },
-      'usuario-1',
+      { solicitante: 'usuario-1', semCache: false },
     );
+    await tarefas.request('/tarefas', json('POST', { ...ALERTA, semCache: true }));
+    expect(triar).toHaveBeenLastCalledWith(ALERTA, { solicitante: 'usuario-1', semCache: true });
   });
 
   it.each([

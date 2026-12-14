@@ -109,6 +109,9 @@ describe('triar', () => {
     expect(deNovo).toMatchObject({ caminho: 'cache', gasto: '0,00 USDC' });
     expect(deNovo.recomendacao.acao).toBe('bloquear');
     expect(chamadas).toHaveLength(2);
+
+    // Asked to ignore the cache, it goes back to the model and the caps.
+    expect((await triar(a, alerta(), { semCache: true })).caminho).toBe('agente');
   });
 
   it('with a 0.03 cap, buys the verdict and blocks the exploitation check before signing', async () => {
