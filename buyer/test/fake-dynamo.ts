@@ -1,5 +1,5 @@
 import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
-import { GetCommand, PutCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 
 type Item = Record<string, unknown>;
 interface Update {
@@ -24,6 +24,11 @@ export class FakeDynamo {
   private run(command: unknown): unknown {
     if (command instanceof GetCommand)
       return { Item: this.items.get(key(command.input.Key as Item)) };
+    if (command instanceof QueryCommand) {
+      const pk = command.input.ExpressionAttributeValues?.[':pk'] as string;
+      const Items = [...this.items.values()].filter((i) => i.pk === pk);
+      return { Items: Items.sort((a, b) => String(a.sk).localeCompare(String(b.sk))) };
+    }
     if (command instanceof PutCommand) {
       const item = command.input.Item as Item;
       if (
