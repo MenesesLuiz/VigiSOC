@@ -7,7 +7,7 @@ import { mesDoVendedor, vendasDeEquilibrio } from './lib/viabilidade.js';
 const PRECO = 0.03;
 const VOLUMES = [2_000, 20_000];
 
-// AWS price list, us-east-1, 2026-12-10/11, without free tiers.
+// AWS price list, us-east-1, 2026-12-10 to 14, without free tiers.
 const AWS = {
   apiPorChamada: 1 / 1e6,
   lambdaPorChamada: 0.2 / 1e6,
