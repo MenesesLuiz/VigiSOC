@@ -270,7 +270,11 @@ export async function triar(a: Agente, alerta: Alerta, solicitante?: string): Pr
 
     const resposta = usos.find((u) => u.name === 'responder');
     const final = resposta && lerResposta(resposta.input);
-    if (final) return concluir('agente', final);
+    if (final) {
+      // Wanted data and got none: the backend says so, whatever the model wrote.
+      const semDados = compras.length > 0 && !compras.some((c) => c.status === 'comprado');
+      return concluir('agente', { ...final, inconclusivo: semDados });
+    }
 
     const resultados: ContentBlock[] = [];
     const reservadas: {
