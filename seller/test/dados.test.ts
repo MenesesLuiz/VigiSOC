@@ -27,7 +27,11 @@ describe('paid data', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ indicador: 'cdn-atualiza.example' }),
     });
-    expect(await json(res)).toMatchObject({ veredito: 'malicioso', familia: 'LoaderFicticio' });
+    expect(await json(res)).toMatchObject({
+      veredito: 'malicioso',
+      familia: 'LoaderFicticio',
+      primeiraVez: new Date().toISOString().slice(0, 10),
+    });
   });
 
   it('verdict answers sem_dados for unknown or malformed requests', async () => {

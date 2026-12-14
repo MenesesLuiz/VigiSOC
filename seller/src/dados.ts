@@ -39,13 +39,19 @@ export const VEREDITOS: Record<
     veredito: 'malicioso',
     confianca: 0.94,
     familia: 'LoaderFicticio',
-    primeiraVez: '2026-12-10',
+    // Always "today", so the new-indicator scenarios do not age.
+    get primeiraVez() {
+      return new Date().toISOString().slice(0, 10);
+    },
   },
   'relatorios-nuvem.example': {
     veredito: 'benigno',
     confianca: 0.91,
     familia: null,
-    primeiraVez: '2026-12-10',
+    // Always "today", so the new-indicator scenarios do not age.
+    get primeiraVez() {
+      return new Date().toISOString().slice(0, 10);
+    },
   },
 };
 
