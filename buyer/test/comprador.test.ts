@@ -75,6 +75,27 @@ describe('comprar', () => {
   });
 });
 
+describe('unknown outcome', () => {
+  it.each([
+    ['the connection drops', () => Promise.reject(new Error('socket hang up'))],
+    ['the seller answers 500', () => Promise.resolve(new Response('', { status: 500 }))],
+  ])('keeps the reservation held when %s after signing', async (_, quebra) => {
+    const { c, signTypedData } = await cenario({ teto: 20_000n });
+    const original = c.fetch ?? fetch;
+    const instavel: typeof fetch = (input, init) =>
+      signTypedData.mock.calls.length > 0 ? quebra() : original(input, init);
+    expect((await comprar({ ...c, fetch: instavel }, 't', EXPLORACAO)).status).toBe('falhou');
+    expect(await c.extrato.disponivel('t')).toBe(0n);
+  });
+
+  it('releases the reservation when the connection drops before signing', async () => {
+    const { c } = await cenario({ teto: 20_000n });
+    const fora: typeof fetch = () => Promise.reject(new Error('offline'));
+    expect((await comprar({ ...c, fetch: fora }, 't', EXPLORACAO)).status).toBe('falhou');
+    expect(await c.extrato.disponivel('t')).toBe(20_000n);
+  });
+});
+
 describe('precoAtomico', () => {
   it.each([
     ['$0.01', 10_000n],
