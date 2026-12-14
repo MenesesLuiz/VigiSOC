@@ -28,6 +28,7 @@ export async function irParaLogin(): Promise<void> {
       redirect_uri: volta(),
       scope: 'openid email vigisoc/triagem',
       state,
+      lang: 'pt-BR',
       code_challenge_method: 'S256',
       code_challenge: await desafio(verifier),
     }).toString()}`,
