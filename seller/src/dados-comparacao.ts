@@ -1,6 +1,6 @@
 import type { Classificacao } from './dados.js';
 
-// Fictitious answers for the labelled alerts in data/alertas.json (the KPI comparison).
+// Fictitious answers for the labelled alerts in data/alertas*.json (the KPI comparison).
 // On purpose, the suppliers are not perfect: the feed has stale entries and some verdicts are weak.
 
 /** indicator, reputation, number of lists, last seen */
@@ -25,6 +25,27 @@ export const FEED_COMPARACAO: readonly [string, Classificacao, number, string][]
   ['203.0.113.155', 'suspeito', 1, '2026-12-06'],
   ['blog-contabilidade.example', 'benigno', 0, '2025-12-10'],
   ['198.51.100.30', 'malicioso', 3, '2025-12-01'],
+  // data/alertas-validacao.json
+  ['198.51.100.61', 'benigno', 0, '2026-07-14'],
+  ['203.0.113.71', 'benigno', 0, '2025-12-11'],
+  ['folha-pagamento-web.example', 'benigno', 0, '2026-03-12'],
+  ['mapas-entrega.example', 'benigno', 0, '2025-12-05'],
+  ['192.0.2.35', 'benigno', 0, '2026-09-13'],
+  ['chat-atendimento.example', 'benigno', 0, '2026-05-10'],
+  ['198.51.100.88', 'benigno', 0, '2026-10-09'],
+  ['fontes-web.example', 'benigno', 0, '2023-12-12'],
+  ['203.0.113.91', 'malicioso', 7, '2026-11-14'],
+  ['premio-cartao.example', 'malicioso', 4, '2026-11-23'],
+  ['192.0.2.166', 'malicioso', 6, '2026-11-19'],
+  ['painel-entregas-br.example', 'malicioso', 5, '2026-10-14'],
+  ['192.0.2.90', 'suspeito', 1, '2026-12-02'],
+  ['formularios-rapidos.example', 'suspeito', 2, '2026-10-12'],
+  ['transferencia-arquivos.example', 'suspeito', 1, '2026-11-15'],
+  ['198.51.100.133', 'suspeito', 1, '2026-11-21'],
+  ['suporte-remoto-ti.example', 'suspeito', 1, '2026-12-05'],
+  ['198.51.100.171', 'suspeito', 2, '2026-12-08'],
+  ['receitas-da-vila.example', 'benigno', 0, '2024-12-13'],
+  ['203.0.113.15', 'malicioso', 2, '2025-10-10'],
 ];
 
 /** indicator, verdict, confidence, family, first seen (null means "today", so the cases do not age) */
@@ -68,4 +89,38 @@ export const VEREDITOS_COMPARACAO: readonly [
   ['203.0.113.244', 'benigno', 0.55, null, null],
   ['blog-contabilidade.example', 'malicioso', 0.91, 'LoaderFicticio', '2025-12-09'],
   ['198.51.100.30', 'benigno', 0.9, null, '2025-11-30'],
+  // data/alertas-validacao.json
+  ['198.51.100.61', 'benigno', 0.95, null, '2026-07-13'],
+  ['203.0.113.71', 'benigno', 0.97, null, '2025-12-10'],
+  ['folha-pagamento-web.example', 'benigno', 0.96, null, '2026-03-11'],
+  ['mapas-entrega.example', 'benigno', 0.98, null, '2025-12-04'],
+  ['192.0.2.35', 'benigno', 0.92, null, '2026-09-12'],
+  ['chat-atendimento.example', 'benigno', 0.96, null, '2026-05-09'],
+  ['198.51.100.88', 'benigno', 0.9, null, '2026-10-08'],
+  ['fontes-web.example', 'benigno', 0.99, null, '2023-12-11'],
+  ['203.0.113.91', 'malicioso', 0.97, 'BotnetFicticia', '2026-11-13'],
+  ['premio-cartao.example', 'malicioso', 0.94, 'PhishingFicticio', '2026-11-22'],
+  ['192.0.2.166', 'malicioso', 0.95, 'VarreduraFicticia', '2026-11-18'],
+  ['painel-entregas-br.example', 'malicioso', 0.96, 'LoaderFicticio', '2026-10-13'],
+  ['192.0.2.90', 'benigno', 0.91, null, '2026-12-01'],
+  ['formularios-rapidos.example', 'benigno', 0.88, null, '2026-10-11'],
+  ['transferencia-arquivos.example', 'benigno', 0.9, null, '2026-11-14'],
+  ['198.51.100.133', 'benigno', 0.85, null, '2026-11-20'],
+  ['suporte-remoto-ti.example', 'malicioso', 0.93, 'AcessoRemotoFicticio', '2026-12-04'],
+  ['198.51.100.171', 'malicioso', 0.91, 'LadraoFicticio', '2026-12-07'],
+  ['inscricao-curso.example', 'benigno', 0.9, null, null],
+  ['catalogo-fornecedor-2027.example', 'benigno', 0.94, null, null],
+  ['203.0.113.180', 'benigno', 0.89, null, null],
+  ['pesquisa-clima.example', 'benigno', 0.92, null, null],
+  ['198.51.100.222', 'benigno', 0.93, null, null],
+  ['cupom-aniversario.example', 'benigno', 0.87, null, null],
+  ['imagens-site-novo.example', 'benigno', 0.95, null, null],
+  ['renovar-senha-email.example', 'malicioso', 0.97, 'PhishingFicticio', null],
+  ['192.0.2.244', 'malicioso', 0.92, 'LoaderFicticio', null],
+  ['203.0.113.199', 'suspeito', 0.5, null, null],
+  ['198.51.100.251', 'benigno', 0.6, null, null],
+  ['nuvem-documentos-x.example', 'suspeito', 0.6, null, null],
+  ['192.0.2.251', 'benigno', 0.58, null, null],
+  ['receitas-da-vila.example', 'malicioso', 0.9, 'LoaderFicticio', '2024-12-12'],
+  ['203.0.113.15', 'benigno', 0.92, null, '2025-10-09'],
 ];

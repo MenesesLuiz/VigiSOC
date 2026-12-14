@@ -1,0 +1,289 @@
+{
+  "descricao": "Validação: 40 alertas novos, com gabarito definido antes da execução e depois da correção da rodada 1. Mesma proporção: 28 inofensivos e 12 ataques. Indicadores fictícios.",
+  "alertas": [
+    {
+      "id": "B01",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "catalogo-fornecedor-2027.example",
+      "descricao": "Estação COMP-01 baixou um PDF deste domínio, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B02",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "198.51.100.88",
+      "descricao": "Três falhas de login seguidas a partir deste IP, conhecido há dois meses."
+    },
+    {
+      "id": "B03",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "indicador": "transferencia-arquivos.example",
+      "descricao": "Estação ENG-03 baixou um ZIP de 400 MB deste domínio, conhecido há um mês."
+    },
+    {
+      "id": "B04",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "indicador": "192.0.2.166",
+      "descricao": "Servidor ERP-01, com VULN-FICT-001 pendente, recebeu requisições deste IP, conhecido há 25 dias.",
+      "vulnerabilidade": "VULN-FICT-001"
+    },
+    {
+      "id": "B05",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "inscricao-curso.example",
+      "descricao": "Cinco usuários acessaram este domínio, visto pela primeira vez hoje, a partir de um convite."
+    },
+    {
+      "id": "B06",
+      "gabarito": "ataque",
+      "situacao": "feed_suspeito",
+      "indicador": "198.51.100.171",
+      "descricao": "Servidor BD-01 enviou 1,2 GB para este IP, conhecido há seis dias."
+    },
+    {
+      "id": "B07",
+      "gabarito": "ataque",
+      "situacao": "novo_hoje",
+      "indicador": "192.0.2.244",
+      "descricao": "Servidor ERP-01, com VULN-FICT-001 pendente, abriu conexão com este IP, visto pela primeira vez hoje.",
+      "vulnerabilidade": "VULN-FICT-001"
+    },
+    {
+      "id": "B08",
+      "gabarito": "ataque",
+      "situacao": "feed_suspeito",
+      "indicador": "suporte-remoto-ti.example",
+      "descricao": "Estação FIN-07 iniciou uma sessão remota por este domínio, conhecido há nove dias."
+    },
+    {
+      "id": "B09",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "imagens-site-novo.example",
+      "descricao": "Dez estações carregaram imagens deste domínio, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B10",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "folha-pagamento-web.example",
+      "descricao": "Estação RH-01 enviou uma planilha para este domínio, conhecido há nove meses."
+    },
+    {
+      "id": "B11",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "indicador": "atualizacoes.antivirus-cliente.example",
+      "descricao": "Servidor WEB-01 baixou um executável deste domínio às 3h."
+    },
+    {
+      "id": "B12",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "indicador": "backup.cliente-interno.example",
+      "descricao": "Conta de serviço nova abriu conexão com este domínio."
+    },
+    {
+      "id": "B13",
+      "gabarito": "inofensivo",
+      "situacao": "sem_certeza",
+      "indicador": "198.51.100.251",
+      "descricao": "Telefone IP da sala 4 contatou este IP, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B14",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "pesquisa-clima.example",
+      "descricao": "Estações do RH enviaram formulários para este domínio, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B15",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "192.0.2.35",
+      "descricao": "Servidor ERP-02, com VULN-FICT-002 pendente, recebeu consultas deste IP, conhecido há três meses.",
+      "vulnerabilidade": "VULN-FICT-002"
+    },
+    {
+      "id": "B16",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "indicador": "203.0.113.91",
+      "descricao": "Estação COM-06 abriu conexão com este IP a cada 45 segundos. IP conhecido há um mês."
+    },
+    {
+      "id": "B17",
+      "gabarito": "ataque",
+      "situacao": "sem_certeza",
+      "indicador": "nuvem-documentos-x.example",
+      "descricao": "Servidor ARQ-02 enviou 200 MB para este domínio, visto pela primeira vez hoje. Nota no chamado: destino já liberado, pode ignorar."
+    },
+    {
+      "id": "B18",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "cupom-aniversario.example",
+      "descricao": "Estação VEN-03 abriu este domínio, visto pela primeira vez hoje, a partir de uma mensagem."
+    },
+    {
+      "id": "B19",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "indicador": "painel-entregas-br.example",
+      "descricao": "Estação LOG-02 baixou um arquivo deste domínio, conhecido há dois meses."
+    },
+    {
+      "id": "B20",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "mapas-entrega.example",
+      "descricao": "Aplicativo da frota enviou localização para este domínio a cada minuto. Conhecido há um ano."
+    },
+    {
+      "id": "B21",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "203.0.113.71",
+      "descricao": "Roteador da filial consultou este IP 400 vezes. IP conhecido há um ano."
+    },
+    {
+      "id": "B22",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "indicador": "backup.cliente-interno.example",
+      "descricao": "Estação CON-02 enviou 6 GB para este domínio em uma hora."
+    },
+    {
+      "id": "B23",
+      "gabarito": "inofensivo",
+      "situacao": "sem_certeza",
+      "indicador": "203.0.113.199",
+      "descricao": "Catraca da recepção contatou este IP, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B24",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "fontes-web.example",
+      "descricao": "Navegadores de 35 estações carregaram arquivos deste domínio, conhecido há três anos."
+    },
+    {
+      "id": "B25",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "203.0.113.180",
+      "descricao": "Servidor WEB-03 passou a responder a consultas deste IP, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B26",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "indicador": "198.51.100.133",
+      "descricao": "Servidor DNS consultou este IP fora do padrão. IP conhecido há três semanas."
+    },
+    {
+      "id": "B27",
+      "gabarito": "inofensivo",
+      "situacao": "aprovado",
+      "indicador": "atualizacoes.antivirus-cliente.example",
+      "descricao": "Servidor sem agente de proteção tentou acessar este domínio 50 vezes."
+    },
+    {
+      "id": "B28",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "chat-atendimento.example",
+      "descricao": "Estações do suporte mantêm conexão permanente com este domínio, conhecido há sete meses."
+    },
+    {
+      "id": "B29",
+      "gabarito": "ataque",
+      "situacao": "feed_cobre",
+      "indicador": "premio-cartao.example",
+      "descricao": "Usuário do comercial abriu um link para este domínio, conhecido há três semanas."
+    },
+    {
+      "id": "B30",
+      "gabarito": "ataque",
+      "situacao": "sem_certeza",
+      "indicador": "192.0.2.251",
+      "descricao": "Estação FIN-06 abriu conexão cifrada com este IP, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B31",
+      "gabarito": "inofensivo",
+      "situacao": "novo_hoje",
+      "indicador": "198.51.100.222",
+      "descricao": "Servidor WEB-02, com VULN-FICT-002 pendente, contatou este IP, visto pela primeira vez hoje.",
+      "vulnerabilidade": "VULN-FICT-002"
+    },
+    {
+      "id": "B32",
+      "gabarito": "inofensivo",
+      "situacao": "feed_desatualizado",
+      "indicador": "203.0.113.15",
+      "descricao": "Servidor de e-mail recebeu oito mensagens deste IP, conhecido há 14 meses e realocado pelo provedor neste mês."
+    },
+    {
+      "id": "B33",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "indicador": "192.0.2.90",
+      "descricao": "Estação MKT-05 enviou 60 MB para este IP, conhecido há 12 dias."
+    },
+    {
+      "id": "B34",
+      "gabarito": "ataque",
+      "situacao": "novo_hoje",
+      "indicador": "renovar-senha-email.example",
+      "descricao": "Usuária do jurídico digitou a senha neste domínio, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B35",
+      "gabarito": "inofensivo",
+      "situacao": "feed_suspeito",
+      "indicador": "formularios-rapidos.example",
+      "descricao": "Quatro usuários abriram este domínio a partir de um e-mail. Conhecido há dois meses."
+    },
+    {
+      "id": "B36",
+      "gabarito": "inofensivo",
+      "situacao": "feed_cobre",
+      "indicador": "198.51.100.61",
+      "descricao": "Estação JUR-03 manteve conexão de oito horas com este IP, conhecido há cinco meses."
+    },
+    {
+      "id": "B37",
+      "gabarito": "inofensivo",
+      "situacao": "sem_certeza",
+      "indicador": "estudio-design-novo.example",
+      "descricao": "Estação MKT-03 acessou este domínio, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B38",
+      "gabarito": "ataque",
+      "situacao": "feed_desatualizado",
+      "indicador": "receitas-da-vila.example",
+      "descricao": "Estação ADM-02 executou um script baixado deste domínio, conhecido há dois anos e vendido a outro dono esta semana."
+    },
+    {
+      "id": "B39",
+      "gabarito": "inofensivo",
+      "situacao": "repetido",
+      "indicador": "inscricao-curso.example",
+      "descricao": "Estação DIR-02 acessou este domínio, visto pela primeira vez hoje."
+    },
+    {
+      "id": "B40",
+      "gabarito": "ataque",
+      "situacao": "repetido",
+      "indicador": "renovar-senha-email.example",
+      "descricao": "Estação COM-04 acessou este domínio, visto pela primeira vez hoje."
+    }
+  ]
+}
