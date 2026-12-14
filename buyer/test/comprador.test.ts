@@ -96,6 +96,65 @@ describe('unknown outcome', () => {
   });
 });
 
+describe('settlement collision on the shared facilitator', () => {
+  const colisao = (errorMessage: string) =>
+    new Response('{}', {
+      status: 402,
+      headers: {
+        'PAYMENT-RESPONSE': Buffer.from(
+          JSON.stringify({
+            success: false,
+            errorReason: 'invalid_exact_evm_transaction_failed',
+            errorMessage,
+            transaction: '',
+            network: 'eip155:84532',
+          }),
+        ).toString('base64'),
+      },
+    });
+
+  /** Fails the first `vezes` paid requests; the rest reach the seller. */
+  async function comColisoes(vezes: number, mensagem: string) {
+    const { c, signTypedData } = await cenario();
+    const original = c.fetch ?? fetch;
+    const assinaturas: (string | null)[] = [];
+    const instavel: typeof fetch = (input, init) => {
+      const pedido = new Request(input, init);
+      if (!pedido.headers.has('PAYMENT-SIGNATURE')) return original(pedido);
+      assinaturas.push(pedido.headers.get('PAYMENT-SIGNATURE'));
+      return assinaturas.length <= vezes ? Promise.resolve(colisao(mensagem)) : original(pedido);
+    };
+    const compra = await comprar({ ...c, fetch: instavel }, 't', EXPLORACAO);
+    return { c, compra, assinaturas, signTypedData };
+  }
+  const UNDERPRICED =
+    'Request body: 0xabc\nDetails: replacement transaction underpriced\nVersion: 1';
+
+  it('sends the same signed payment again and charges once', async () => {
+    const { c, compra, assinaturas, signTypedData } = await comColisoes(1, UNDERPRICED);
+    expect(compra.status).toBe('comprado');
+    expect(signTypedData).toHaveBeenCalledTimes(1);
+    expect(assinaturas).toHaveLength(2);
+    expect(new Set(assinaturas).size).toBe(1);
+    expect(await c.extrato.disponivel('t')).toBe(30_000n);
+  });
+
+  it('gives up after three sends, frees the reservation and reports only the conclusion', async () => {
+    const { c, compra, assinaturas } = await comColisoes(9, UNDERPRICED);
+    expect(assinaturas).toHaveLength(3);
+    expect(compra).toMatchObject({
+      status: 'falhou',
+      motivo: expect.stringMatching(/replacement transaction underpriced$/) as string,
+    });
+    expect(await c.extrato.disponivel('t')).toBe(50_000n);
+  });
+
+  it('does not resend any other failure', async () => {
+    const { assinaturas } = await comColisoes(9, 'Details: execution reverted');
+    expect(assinaturas).toHaveLength(1);
+  });
+});
+
 describe('precoAtomico', () => {
   it.each([
     ['$0.01', 10_000n],

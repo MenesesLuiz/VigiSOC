@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import type { ClientEvmSigner } from '@x402/evm';
 import { ExactEvmScheme } from '@x402/evm/exact/client';
 import { decodePaymentResponseHeader, wrapFetchWithPayment, x402Client } from '@x402/fetch';
@@ -28,6 +29,9 @@ export type Compra =
 
 /** Second barrier after the per-task cap: no single payment above this, whatever the catalog says. */
 const MAXIMO_POR_PAGAMENTO = '$0.10';
+const MAX_ENVIOS = 3;
+/** About half a Base block (2 s): time for the other settlement to leave the way. */
+const ESPERA_COLISAO_MS = 1_000;
 
 /**
  * Buys one paid route for a task. The amount is reserved in the ledger before any request, and the
@@ -102,7 +106,7 @@ export async function pagarCompra(
   for (const [k, v] of Object.entries(params.query ?? {})) url.searchParams.set(k, v);
 
   try {
-    const res = await wrapFetchWithPayment(c.fetch ?? fetch, client)(url, {
+    const res = await wrapFetchWithPayment(reenviarEmColisao(c.fetch ?? fetch), client)(url, {
       method: metodo,
       ...(params.body === undefined
         ? {}
@@ -132,13 +136,38 @@ export async function pagarCompra(
   }
 }
 
+/**
+ * The public facilitator settles from one wallet, so two settlements at once can pick the same
+ * sequence number and the network refuses one before accepting it. The same signed authorization is
+ * sent again: its nonce is single-use on chain, so it can never be charged twice.
+ */
+function reenviarEmColisao(enviar: typeof fetch): typeof fetch {
+  return async (input, init) => {
+    const pedido = new Request(input, init);
+    for (let tentativa = 1; ; tentativa++) {
+      const res = await enviar(pedido.clone());
+      const comprovante = pedido.headers.has('PAYMENT-SIGNATURE')
+        ? res.headers.get('PAYMENT-RESPONSE')
+        : null;
+      const erro = comprovante ? decodePaymentResponseHeader(comprovante).errorMessage : '';
+      const colisao = /replacement transaction underpriced|nonce too low/.test(erro ?? '');
+      if (!colisao || tentativa === MAX_ENVIOS) return res;
+      await setTimeout(ESPERA_COLISAO_MS);
+    }
+  };
+}
+
 /** Why the settlement failed (PAYMENT-RESPONSE) or the payment was refused (repeated 402). */
 function motivoDaFalha(
   liquidacao: { errorReason?: string; errorMessage?: string } | null,
   res: Response,
 ): string {
-  const daLiquidacao = [liquidacao?.errorReason, liquidacao?.errorMessage].filter(Boolean);
-  if (daLiquidacao.length > 0) return `: ${daLiquidacao.join(', ')}`;
+  if (liquidacao?.errorReason) {
+    // The facilitator's message can carry the whole RPC request; keep only its conclusion.
+    const mensagem = liquidacao.errorMessage ?? '';
+    const resumo = /^Details: (.*)$/m.exec(mensagem)?.[1] ?? mensagem.split('\n')[0] ?? '';
+    return `: ${[liquidacao.errorReason, resumo.slice(0, 120)].filter(Boolean).join(', ')}`;
+  }
   const header = res.headers.get('PAYMENT-REQUIRED');
   if (!header) return '';
   try {
