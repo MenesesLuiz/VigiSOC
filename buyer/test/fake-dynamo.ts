@@ -16,6 +16,8 @@ interface Update {
  */
 export class FakeDynamo {
   readonly items = new Map<string, Item>();
+  /** Number of upcoming transactions to cancel as if another write had touched the same item. */
+  conflitos = 0;
 
   send = (command: unknown): Promise<unknown> => Promise.resolve(this.run(command));
 
@@ -34,12 +36,16 @@ export class FakeDynamo {
       return {};
     }
     if (command instanceof TransactWriteCommand) {
+      if (this.conflitos > 0) {
+        this.conflitos--;
+        throw canceled('TransactionConflict');
+      }
       const staged = new Map(this.items);
       for (const op of command.input.TransactItems ?? []) {
         if (op.Put) staged.set(key(op.Put.Item as Item), { ...(op.Put.Item as Item) });
         if (op.Update) {
           const next = apply(staged.get(key(op.Update.Key as Item)), op.Update as Update);
-          if (!next) throw new TransactionCanceledException({ message: 'canceled', $metadata: {} });
+          if (!next) throw canceled('ConditionalCheckFailed');
           staged.set(key(op.Update.Key as Item), next);
         }
       }
@@ -50,6 +56,13 @@ export class FakeDynamo {
     throw new Error('unsupported command');
   }
 }
+
+const canceled = (Code: string) =>
+  new TransactionCanceledException({
+    message: 'canceled',
+    $metadata: {},
+    CancellationReasons: [{ Code }, { Code: 'None' }],
+  });
 
 function apply(item: Item | undefined, u: Update): Item | undefined {
   if (!item) return undefined;
