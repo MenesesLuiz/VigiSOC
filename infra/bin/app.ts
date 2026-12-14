@@ -25,6 +25,7 @@ new VigiSocStack(app, 'VigiSoc', {
   modelId: context('modelId'),
   sellerPayTo: context('sellerPayTo'),
   facilitatorUrl: context('facilitatorUrl'),
+  loginDomainPrefix: context('loginDomainPrefix'),
   ...(operator && { operator }),
   env: {
     ...(process.env.CDK_DEFAULT_ACCOUNT && { account: process.env.CDK_DEFAULT_ACCOUNT }),
