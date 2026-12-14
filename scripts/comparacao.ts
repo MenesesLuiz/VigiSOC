@@ -62,7 +62,9 @@ const resumo = {
   agente: resumir(agente),
 };
 console.table(resumo);
+// One alert per line, so the result can be read and reviewed like a table.
+const linhas = agente.map((a) => JSON.stringify(a)).join(',\n');
 writeFileSync(
   saida,
-  `${JSON.stringify({ executadoEm: new Date().toISOString(), resumo, agente }, null, 2)}\n`,
+  `{"executadoEm": "${new Date().toISOString()}",\n"resumo": ${JSON.stringify(resumo)},\n"agente": [\n${linhas}\n]}\n`,
 );
