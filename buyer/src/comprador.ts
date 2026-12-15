@@ -50,6 +50,8 @@ export async function comprar(
 interface Parametros {
   query?: Record<string, string>;
   body?: unknown;
+  /** The task's time cap: past it, stop waiting for the seller and the facilitator. */
+  signal?: AbortSignal;
 }
 export interface CompraReservada {
   readonly tarefaId: string;
@@ -106,7 +108,8 @@ export async function pagarCompra(
   for (const [k, v] of Object.entries(params.query ?? {})) url.searchParams.set(k, v);
 
   try {
-    const res = await wrapFetchWithPayment(reenviarEmColisao(c.fetch ?? fetch), client)(url, {
+    const enviar = reenviarEmColisao(c.fetch ?? fetch, params.signal);
+    const res = await wrapFetchWithPayment(enviar, client)(url, {
       method: metodo,
       ...(params.body === undefined
         ? {}
@@ -125,12 +128,19 @@ export async function pagarCompra(
     await c.extrato.confirmar(tarefaId, reservaId, valor, liquidacao.transaction);
     return {
       status: 'comprado',
-      dados: await res.json(),
+      // Already paid and confirmed: unreadable data must not turn the purchase into a failure.
+      dados: await res.json().catch(() => null),
       valor,
       transacao: liquidacao.transaction,
     };
   } catch (error) {
-    const motivo = recusa ?? (error instanceof Error ? error.message : String(error));
+    const motivo =
+      recusa ??
+      (params.signal?.aborted
+        ? 'teto de tempo esgotado durante o pagamento'
+        : error instanceof Error
+          ? error.message
+          : String(error));
     await devolver(!assinado, motivo);
     return recusa ? { status: 'bloqueado', motivo } : { status: 'falhou', motivo };
   }
@@ -141,18 +151,19 @@ export async function pagarCompra(
  * sequence number and the network refuses one before accepting it. The same signed authorization is
  * sent again: its nonce is single-use on chain, so it can never be charged twice.
  */
-function reenviarEmColisao(enviar: typeof fetch): typeof fetch {
+function reenviarEmColisao(enviar: typeof fetch, prazo?: AbortSignal): typeof fetch {
   return async (input, init) => {
     const pedido = new Request(input, init);
     for (let tentativa = 1; ; tentativa++) {
-      const res = await enviar(pedido.clone());
+      // The deadline goes to each send directly: a signal copied from Request to Request can be lost.
+      const res = await enviar(pedido.clone(), prazo && { signal: prazo });
       const comprovante = pedido.headers.has('PAYMENT-SIGNATURE')
         ? res.headers.get('PAYMENT-RESPONSE')
         : null;
       const erro = comprovante ? decodePaymentResponseHeader(comprovante).errorMessage : '';
       const colisao = /replacement transaction underpriced|nonce too low/.test(erro ?? '');
       if (!colisao || tentativa === MAX_ENVIOS) return res;
-      await setTimeout(ESPERA_COLISAO_MS);
+      await setTimeout(ESPERA_COLISAO_MS, undefined, prazo && { signal: prazo });
     }
   };
 }

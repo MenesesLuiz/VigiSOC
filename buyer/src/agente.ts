@@ -340,7 +340,10 @@ export async function triar(
     const pagas = await Promise.all(
       reservadas.map(async (r) => ({
         ...r,
-        compra: await pagarCompra(a.comprador, r.reserva, r.params),
+        compra: await pagarCompra(a.comprador, r.reserva, {
+          ...r.params,
+          signal: AbortSignal.timeout(Math.max(prazo - agora(), 1)),
+        }),
       })),
     );
     for (const { id, item, posicao, compra } of pagas) {

@@ -88,6 +88,46 @@ describe('unknown outcome', () => {
     expect(await c.extrato.disponivel('t')).toBe(0n);
   });
 
+  it.each([
+    ['before signing', false, 20_000n],
+    ['after signing', true, 0n],
+  ])('stops waiting at the time cap %s', async (_, depoisDeAssinar, sobra) => {
+    const { c, signTypedData } = await cenario({ teto: 20_000n });
+    const original = c.fetch ?? fetch;
+    // A seller or facilitator that never answers, until the task's deadline aborts the request.
+    const parado: typeof fetch = (input, init) =>
+      depoisDeAssinar && signTypedData.mock.calls.length === 0
+        ? original(input, init)
+        : new Promise((_r, rejeitar) => {
+            const signal = init?.signal;
+            signal?.addEventListener('abort', () => {
+              rejeitar(new Error('abortado'));
+            });
+          });
+    const compra = await comprar({ ...c, fetch: parado }, 't', EXPLORACAO, {
+      signal: AbortSignal.timeout(50),
+    });
+    expect(compra).toEqual({
+      status: 'falhou',
+      motivo: 'teto de tempo esgotado durante o pagamento',
+    });
+    expect(await c.extrato.disponivel('t')).toBe(sobra);
+  });
+
+  it('keeps a paid purchase when the data it delivered is unreadable', async () => {
+    const { c } = await cenario({ teto: 20_000n });
+    const original = c.fetch ?? fetch;
+    const ilegivel: typeof fetch = async (input, init) => {
+      const res = await original(input, init);
+      return res.headers.has('PAYMENT-RESPONSE')
+        ? new Response('não é JSON', { status: 200, headers: res.headers })
+        : res;
+    };
+    const compra = await comprar({ ...c, fetch: ilegivel }, 't', EXPLORACAO);
+    expect(compra).toMatchObject({ status: 'comprado', dados: null, valor: 20_000n });
+    expect(await c.extrato.disponivel('t')).toBe(0n);
+  });
+
   it('releases the reservation when the connection drops before signing', async () => {
     const { c } = await cenario({ teto: 20_000n });
     const fora: typeof fetch = () => Promise.reject(new Error('offline'));
