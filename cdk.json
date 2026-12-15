@@ -106,7 +106,7 @@
     "@aws-cdk/s3-notifications:addS3TrustKeyPolicyForSnsSubscriptions": true,
     "modelId": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
     "sellerPayTo": "0x7ABe89533aA5c36d6E658fdd67960F3c4d3b0b58",
-    "facilitatorUrl": "https://x402.org/facilitator",
+    "facilitatorUrl": "https://facilitator.payai.network",
     "loginDomainPrefix": "vigisoc-triagem"
   }
 }
