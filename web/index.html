@@ -19,6 +19,8 @@
     <header class="topo">
       <a class="marca" href="#conteudo" aria-label="VigiSOC, início">VigiSOC</a>
       <nav aria-label="Seções">
+        <a href="#como">Como decide</a>
+        <a href="#kpi">Resultado</a>
         <a href="#catalogo">Catálogo</a>
       </nav>
       <button id="sair" class="discreto" type="button" hidden>Sair</button>
@@ -139,6 +141,114 @@
             </p>
           </section>
         </div>
+      </section>
+
+      <section id="como" class="faixa" aria-labelledby="titulo-como">
+        <h2 id="titulo-como">Como o agente decide</h2>
+        <ol class="passos">
+          <li>
+            <h3>Olha o que é grátis</h3>
+            <p>
+              A lista de destinos aprovados pelo cliente, os vereditos já pagos e o catálogo do
+              fornecedor. Muitos alertas terminam aqui, sem IA e sem compra.
+            </p>
+          </li>
+          <li>
+            <h3>Decide se vale comprar</h3>
+            <p>
+              Só compra quando o dado pode mudar a recomendação. Um domínio visto há 30 dias pede o
+              feed barato; um visto hoje pela primeira vez pede o veredito ao vivo.
+            </p>
+          </li>
+          <li>
+            <h3>Paga dentro do teto</h3>
+            <p>
+              Antes de assinar, o código confere rede, moeda, destinatário e preço, e reserva o
+              valor. O que não cabe no teto é bloqueado antes da assinatura.
+            </p>
+          </li>
+          <li>
+            <h3>Recomenda e mostra o recibo</h3>
+            <p>
+              Bloquear, escalar ou ignorar, com o motivo, o gasto, o tempo e o link de cada
+              transação na Base Sepolia.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="kpi" class="faixa" aria-labelledby="titulo-kpi">
+        <h2 id="titulo-kpi">Nos mesmos 40 alertas</h2>
+        <p class="lide">
+          28 inofensivos e 12 ataques, simulados, com o gabarito registrado antes de cada rodada. O
+          agente rodou na AWS com teto de 0,05 USDC e 10 s por alerta.
+        </p>
+        <div class="metricas">
+          <figure class="metrica">
+            <figcaption>Falsos positivos descartados</figcaption>
+            <ul>
+              <li>
+                <span>Escalar tudo</span>
+                <div class="trilho"><div class="trecho fraco" data-parte="0"></div></div>
+                <strong>0%</strong>
+              </li>
+              <li>
+                <span>Só o feed mais barato</span>
+                <div class="trilho"><div class="trecho fraco" data-parte="0.43"></div></div>
+                <strong>43%</strong>
+              </li>
+              <li class="nosso">
+                <span>VigiSOC</span>
+                <div class="trilho"><div class="trecho" data-parte="0.79"></div></div>
+                <strong>79%</strong>
+              </li>
+            </ul>
+          </figure>
+          <figure class="metrica">
+            <figcaption>Alertas que chegam ao analista</figcaption>
+            <ul>
+              <li>
+                <span>Escalar tudo</span>
+                <div class="trilho"><div class="trecho fraco" data-parte="1"></div></div>
+                <strong>40</strong>
+              </li>
+              <li>
+                <span>Só o feed mais barato</span>
+                <div class="trilho"><div class="trecho fraco" data-parte="0.55"></div></div>
+                <strong>22</strong>
+              </li>
+              <li class="nosso">
+                <span>VigiSOC</span>
+                <div class="trilho"><div class="trecho" data-parte="0.175"></div></div>
+                <strong>7</strong>
+              </li>
+            </ul>
+          </figure>
+          <figure class="metrica">
+            <figcaption>Ataques que passaram</figcaption>
+            <ul>
+              <li>
+                <span>Escalar tudo</span>
+                <div class="trilho"><div class="trecho fraco" data-parte="0"></div></div>
+                <strong>0</strong>
+              </li>
+              <li>
+                <span>Só o feed mais barato</span>
+                <div class="trilho"><div class="trecho perigo" data-parte="0.083"></div></div>
+                <strong>1</strong>
+              </li>
+              <li class="nosso">
+                <span>VigiSOC</span>
+                <div class="trilho"><div class="trecho" data-parte="0"></div></div>
+                <strong>0</strong>
+              </li>
+            </ul>
+          </figure>
+        </div>
+        <p class="nota">
+          Gasto do agente: 0,85 USDC de teste nos 40 alertas, 0,021 por alerta, com 43 compras
+          confirmadas na rede. Tempo: 3,9 s na mediana e 7,7 s no pior caso.
+        </p>
       </section>
 
       <section id="catalogo" class="faixa" aria-labelledby="titulo-catalogo">
