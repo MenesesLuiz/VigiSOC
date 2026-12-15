@@ -1,5 +1,6 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/jetbrains-mono';
+@import 'lenis/dist/lenis.css';
 
 /*
  * The night palette of a city under surveillance: the result is a "profile" tied to the target by a
@@ -288,8 +289,8 @@ button,
   position: absolute;
   left: 0.75rem;
   top: 100%;
-  width: 1rem;
-  height: 3rem;
+  width: calc(1rem * var(--vai, 1));
+  height: calc(3rem * var(--desce, 1));
   border-left: 2px solid var(--dedsec);
   border-bottom: 2px solid var(--dedsec);
 }
@@ -654,18 +655,6 @@ th {
   max-width: 70ch;
 }
 
-@keyframes cortina {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-.resultado .decisao {
-  animation: cortina 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
 @media (max-width: 40rem) {
   .topo nav {
     display: none;
@@ -707,10 +696,5 @@ th {
 @media (min-width: 160rem) {
   html {
     font-size: 150%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .resultado .decisao {
-    animation: none;
   }
 }
