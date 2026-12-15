@@ -28,6 +28,7 @@
     "api": "tsx scripts/api.ts",
     "convidar": "tsx scripts/convidar.ts",
     "comparacao": "tsx scripts/comparacao.ts",
+    "viabilidade": "tsx scripts/viabilidade.ts",
     "web": "vite",
     "web:build": "vite build"
   },
