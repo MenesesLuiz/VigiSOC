@@ -77,15 +77,87 @@ Adaptados do repositório do workshop ("a pipeline é a arquitetura"):
 | A própria CI | actions por SHA, permissões mínimas (zizmor)                                          | job `workflows`              |
 | Merge        | checks obrigatórios, squash, CODEOWNERS                                               | `.github/rulesets/main.json` |
 
-**Nenhum workflow faz deploy.** O deploy é manual, do terminal (seção abaixo).
+**Nenhum workflow faz deploy.** O deploy é manual, do terminal ([passo 2](#2-deploy-manual)).
+
+## Do zero, num clone limpo
+
+### 1. Sem AWS: instalar e validar
+
+```bash
+git clone https://github.com/MenesesLuiz/VigiSOC.git && cd VigiSOC
+nvm use                           # Node 24
+npm ci
+npm run check                     # passa sem credenciais da AWS
+```
+
+### 2. Deploy manual
+
+Feito do terminal, nunca pela CI. Antes do primeiro deploy, ajuste em `cdk.json`:
+
+- `sellerPayTo`: a sua carteira de teste, que recebe os pagamentos do seller;
+- `loginDomainPrefix`: um prefixo livre para a página de login do Cognito (é único na região).
+
+```bash
+export AWS_PROFILE=vigisoc        # perfil SSO: aws configure sso, depois aws sso login
+npx cdk bootstrap                 # uma vez por conta e região
+aws iam list-roles --path-prefix /aws-reserved/sso.amazonaws.com/ --query 'Roles[].Arn'   # a role do seu SSO
+npx cdk deploy VigiSoc \
+  -c operatorRoleArn=<ARN da role SSO> \
+  -c operatorUserId=$(aws sts get-caller-identity --query UserId --output text)
+```
+
+O `operatorUserId` deixa só a sua sessão assumir a role de pagamento pelo terminal. Sem ele, o deploy funciona e só a
+Lambda do agente assina.
+
+### 3. Configurar
+
+```bash
+cp .env.example .env
+aws cloudformation describe-stacks --stack-name VigiSoc --query 'Stacks[0].Outputs' --output table
+```
+
+| Output da stack       | Variável no `.env`     |
+| --------------------- | ---------------------- |
+| `SellerUrl...`        | `SELLER_API_URL`       |
+| `BuyerUrl...`         | `BUYER_API_URL`        |
+| `BuyerKeyArn`         | `BUYER_KMS_KEY_ID`     |
+| `PaymentRoleArn`      | `PAYMENT_ROLE_ARN`     |
+| `ExtratoTable`        | `EXTRATO_TABLE`        |
+| `AcessoUserPoolId...` | `COGNITO_USER_POOL_ID` |
+| `AcessoClientId...`   | `COGNITO_CLIENT_ID`    |
+| `AcessoLoginUrl...`   | `COGNITO_LOGIN_URL`    |
+
+```bash
+npm run carteira                  # endereço do buyer: abasteça em https://faucet.circle.com (USDC, Base Sepolia)
+npm run teto -- 0.05              # teto por tarefa, fora do chat; 0 desliga as compras
+npm run convidar -- pessoa@exemplo.com
+```
+
+### 4. Acionar com os serviços locais desligados
+
+Seller, agente, carteira e extrato rodam na AWS. Nenhum servidor local é necessário:
+
+```bash
+curl -si "$SELLER_API_URL/ofertas"                                  # catálogo grátis
+curl -si "$SELLER_API_URL/feed-aberto/reputacao?indicador=203.0.113.10" | head -1   # 402
+curl -si -X POST "$BUYER_API_URL/tarefas" -d '{}' | head -1         # 401 sem token
+npm run sem-token                 # 401 em todas as rotas do buyer, e o extrato não muda
+npm run api -- todos              # os cenários pela API, com o login de um convidado
+```
+
+`npm run api` e `npm run web` são só clientes: abrem o login do Cognito no navegador e chamam a API publicada.
 
 ## Entrega técnica
 
-Em construção, uma etapa por PR:
-
-- [ ] Ambiente e AWS: configurar e testar a partir de um clone limpo; deploy manual com `cdk deploy`
-- [ ] Integração x402: ofertas HTTP 402 das três rotas e uma compra confirmada na Base Sepolia (primeira compra local: [evidência 02](docs/evidencias/02-primeira-compra.md))
+- [x] Ambiente e AWS: clone limpo, deploy manual e acionamento sem serviços locais (seção acima); CI só valida
+      ([workflow de PR](.github/workflows/pr.yml))
+- [x] Integração x402: ofertas HTTP 402 das três rotas na AWS ([evidência 10](docs/evidencias/10-ofertas-402.md)) e
+      compra confirmada na Base Sepolia, com o dado entregue ao buyer (evidências [02](docs/evidencias/02-primeira-compra.md)
+      e [03](docs/evidencias/03-compra-na-lambda.md))
 - [x] Teste de acesso: `401` sem token, sem criar tarefa nem compra; tarefa rodando com token de convidado ([evidência 06](docs/evidencias/06-acesso-e-api.md))
-- [ ] Carteira e orçamento: custódia no KMS, permissões de assinatura, compra autorizada e compra bloqueada (só a role de pagamento assina: [evidência 01](docs/evidencias/01-sessao-admin-nao-assina.md))
+- [x] Carteira e orçamento: chave `ECC_SECG_P256K1` no KMS, que nunca sai de lá; só a role de pagamento assina, por um
+      deny explícito na key policy que vale até para administradores ([evidência 01](docs/evidencias/01-sessao-admin-nao-assina.md)).
+      Teto definido pela CLI ou pelas opções avançadas, fora do chat; compra autorizada e compra bloqueada antes da
+      assinatura ([evidência 04](docs/evidencias/04-teto-insuficiente.md)). Cada `kms:Sign` fica no CloudTrail.
 - [x] Viabilidade econômica: um endpoint simulado na Base Mainnet, dois volumes, preço de equilíbrio ([evidência 09](docs/evidencias/09-viabilidade.md))
 - [x] Cenários: compra útil, teto insuficiente (0,05 e 0,03), dados gratuitos suficientes (evidências [05](docs/evidencias/05-cenarios-do-agente.md), [06](docs/evidencias/06-acesso-e-api.md) e, pela interface, [07](docs/evidencias/07-interface.md))
