@@ -89,7 +89,8 @@ function lerAlerta({ indicador, descricao, vulnerabilidade }: Record<string, unk
   if (typeof descricao !== 'string' || !descricao.trim() || descricao.length > 1000) {
     throw invalido('descricao obrigatória, com até 1000 caracteres');
   }
-  const base = { indicador: indicador.trim(), descricao: descricao.trim() };
+  // Domains ignore case; the suppliers' keys do not.
+  const base = { indicador: indicador.trim().toLowerCase(), descricao: descricao.trim() };
   if (vulnerabilidade === undefined || vulnerabilidade === '') return base;
   if (typeof vulnerabilidade !== 'string' || !/^[A-Z0-9-]{3,40}$/i.test(vulnerabilidade)) {
     throw invalido('vulnerabilidade deve ser um identificador, como VULN-FICT-001');
