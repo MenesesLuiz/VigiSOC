@@ -100,7 +100,7 @@ Feito do terminal, nunca pela CI. Antes do primeiro deploy, ajuste em `cdk.json`
 ```bash
 export AWS_PROFILE=vigisoc        # perfil SSO: aws configure sso, depois aws sso login
 npx cdk bootstrap                 # uma vez por conta e região
-aws iam list-roles --path-prefix /aws-reserved/sso.amazonaws.com/ --query 'Roles[].Arn'   # a role do seu SSO
+aws iam list-roles --query "Roles[?starts_with(Path, '/aws-reserved/sso.amazonaws.com/')].Arn"   # a role do seu SSO
 npx cdk deploy VigiSoc \
   -c operatorRoleArn=<ARN da role SSO> \
   -c operatorUserId=$(aws sts get-caller-identity --query UserId --output text)
