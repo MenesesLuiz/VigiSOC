@@ -6,6 +6,7 @@ import { Acesso } from './acesso.js';
 import { BuyerApi } from './buyer-api.js';
 import { BuyerWallet, type Operator } from './buyer-wallet.js';
 import { SellerApi } from './seller-api.js';
+import { Site } from './site.js';
 
 export interface VigiSocStackProps extends StackProps {
   /** Bedrock model the triage agent calls (inference profile id). */
@@ -27,6 +28,7 @@ export class VigiSocStack extends Stack {
   readonly extrato: dynamodb.Table;
   readonly acesso: Acesso;
   readonly buyer: BuyerApi;
+  readonly site: Site;
 
   constructor(scope: Construct, id: string, props: VigiSocStackProps) {
     super(scope, id, props);
@@ -64,7 +66,11 @@ export class VigiSocStack extends Stack {
       }),
     );
 
-    this.acesso = new Acesso(this, 'Acesso', { domainPrefix: props.loginDomainPrefix });
+    this.site = new Site(this, 'Site');
+    this.acesso = new Acesso(this, 'Acesso', {
+      domainPrefix: props.loginDomainPrefix,
+      siteUrl: this.site.url,
+    });
     this.buyer = new BuyerApi(this, 'Buyer', {
       acesso: this.acesso,
       wallet: this.wallet,
@@ -72,6 +78,7 @@ export class VigiSocStack extends Stack {
       modelId: props.modelId,
       sellerUrl: this.seller.api.apiEndpoint,
       sellerPayTo: props.sellerPayTo,
+      siteUrl: this.site.url,
     });
 
     new CfnOutput(this, 'ExtratoTable', { value: this.extrato.tableName });

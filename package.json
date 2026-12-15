@@ -30,7 +30,8 @@
     "comparacao": "tsx scripts/comparacao.ts",
     "viabilidade": "tsx scripts/viabilidade.ts",
     "web": "vite",
-    "web:build": "vite build"
+    "web:build": "vite build",
+    "web:publicar": "npm run web:build && tsx scripts/publicar-site.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "3.1186.0",

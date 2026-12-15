@@ -57,9 +57,11 @@ npm run check                     # o mesmo que a CI roda: format, lint, tipos, 
 
 ```bash
 npm run web                       # abre em http://localhost:5173, falando com a API e o agente na AWS
+npm run web:publicar              # gera a página e publica no Amplify Hosting (depois do deploy)
 ```
 
-A página roda local; o agente, a carteira e os dados ficam na AWS. Ela lê do `.env` só quatro endereços públicos.
+A página fica no Amplify Hosting (output `SiteUrl...`, por quê: [docs/hospedagem.md](docs/hospedagem.md)) e também roda local; o agente, a carteira e os dados ficam na AWS.
+Ela lê do `.env` só quatro endereços públicos, gravados no build.
 O login é na página do Cognito, só para convidados (`npm run convidar -- <email>`). Sem a interface, os mesmos cenários
 rodam pela API publicada com `npm run api -- todos`.
 
@@ -126,11 +128,14 @@ aws cloudformation describe-stacks --stack-name VigiSoc --query 'Stacks[0].Outpu
 | `AcessoUserPoolId...` | `COGNITO_USER_POOL_ID` |
 | `AcessoClientId...`   | `COGNITO_CLIENT_ID`    |
 | `AcessoLoginUrl...`   | `COGNITO_LOGIN_URL`    |
+| `SiteUrl...`          | `SITE_URL`             |
+| `SiteAppId...`        | `SITE_APP_ID`          |
 
 ```bash
 npm run carteira                  # endereço do buyer: abasteça em https://faucet.circle.com (USDC, Base Sepolia)
 npm run teto -- 0.05              # teto por tarefa, fora do chat; 0 desliga as compras
 npm run convidar -- pessoa@exemplo.com
+npm run web:publicar              # a página, no endereço de SITE_URL
 ```
 
 ### 4. Acionar com os serviços locais desligados
