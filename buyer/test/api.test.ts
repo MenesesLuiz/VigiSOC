@@ -48,6 +48,14 @@ describe('tasks', () => {
       { ...ALERTA, vulnerabilidade: 'VULN-FICT-001' },
       { solicitante: 'usuario-1', semCache: false },
     );
+    await tarefas.request(
+      '/tarefas',
+      json('POST', { ...ALERTA, indicador: ' CDN-Atualiza.EXAMPLE ' }),
+    );
+    expect(triar).toHaveBeenLastCalledWith(
+      { ...ALERTA, indicador: 'cdn-atualiza.example' },
+      expect.anything(),
+    );
     await tarefas.request('/tarefas', json('POST', { ...ALERTA, semCache: true }));
     expect(triar).toHaveBeenLastCalledWith(ALERTA, { solicitante: 'usuario-1', semCache: true });
   });
