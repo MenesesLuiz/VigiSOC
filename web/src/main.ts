@@ -9,6 +9,7 @@ import {
   reguaDeTempo,
   type EventoDoExtrato,
 } from './recibo.js';
+import { iniciarMovimento, revelar } from './movimento.js';
 import { concluirLogin, irParaLogin, sair } from './sessao.js';
 
 const { BUYER_API_URL: API, SELLER_API_URL: SELLER } = import.meta.env as Record<string, string>;
@@ -103,6 +104,7 @@ async function triar(): Promise<void> {
     clearInterval(relogio);
     const perfil = el('div', 'perfil', ...mostrarRecibo(recibo, ofertas));
     resultado.replaceChildren(alvo(), perfil);
+    revelar(resultado);
     resultado.scrollIntoView({ block: 'nearest' });
     const { extrato } = await api<{ extrato: EventoDoExtrato[] }>(
       'GET',
@@ -178,4 +180,5 @@ async function carregarOfertas(): Promise<void> {
   }
 }
 
+iniciarMovimento();
 await Promise.all([iniciar(), carregarOfertas()]);

@@ -27,6 +27,8 @@ export interface BuyerApiProps {
   readonly modelId: string;
   readonly sellerUrl: string;
   readonly sellerPayTo: string;
+  /** The hosted page, the only origin besides the local front that may call the API. */
+  readonly siteUrl: string;
 }
 
 /**
@@ -86,7 +88,7 @@ export class BuyerApi extends Construct {
       description: 'VigiSOC buyer (invited users only)',
       createDefaultStage: false,
       corsPreflight: {
-        allowOrigins: ['http://localhost:5173'],
+        allowOrigins: ['http://localhost:5173', props.siteUrl],
         allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST, CorsHttpMethod.PUT],
         allowHeaders: ['authorization', 'content-type'],
       },
