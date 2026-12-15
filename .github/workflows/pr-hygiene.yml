@@ -1,12 +1,12 @@
 # Título no padrão Conventional Commits (bloqueia) e label de tamanho (só aviso).
 #
-# pull_request_target roda com o contexto da main e permite rotular PRs de forks.
-# É seguro AQUI porque nenhum job faz checkout ou executa código do PR.
-# Nunca adicione um checkout do head do PR neste workflow.
+# pull_request, e não pull_request_target: o GitHub bloqueia o segundo em repositórios públicos por padrão,
+# e o run nem começava. Em PRs de forks o token só lê, então o rótulo de tamanho não é aplicado; o título
+# continua sendo conferido.
 name: pr-hygiene
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout, metadata only
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions: {}
