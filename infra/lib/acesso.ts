@@ -2,12 +2,14 @@ import { CfnOutput, Duration, RemovalPolicy, Validations } from 'aws-cdk-lib';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import { Construct } from 'constructs';
 
-/** Where the login page may send the user back: the local front and the CLI. */
+/** Where the login page may send the user back, besides the hosted page: the local front and the CLI. */
 export const CALLBACKS = ['http://localhost:5173/', 'http://localhost:8976/'];
 
 export interface AcessoProps {
   /** Prefix of the Cognito login domain (unique per region). */
   readonly domainPrefix: string;
+  /** The hosted page (`https://...`, no trailing slash). */
+  readonly siteUrl: string;
 }
 
 /** Invite-only sign-in. The access token carries the scope every buyer route asks for. */
@@ -67,8 +69,8 @@ export class Acesso extends Construct {
           cognito.OAuthScope.EMAIL,
           cognito.OAuthScope.resourceServer(server, triagem),
         ],
-        callbackUrls: CALLBACKS,
-        logoutUrls: CALLBACKS,
+        callbackUrls: [...CALLBACKS, `${props.siteUrl}/`],
+        logoutUrls: [...CALLBACKS, `${props.siteUrl}/`],
       },
       supportedIdentityProviders: [cognito.UserPoolClientIdentityProvider.COGNITO],
       preventUserExistenceErrors: true,
