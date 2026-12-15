@@ -52,7 +52,7 @@ async function api<T>(method: string, caminho: string, corpo?: unknown): Promise
 function mostrarEntrada(aviso = ''): void {
   token = null;
   $('entrada').hidden = false;
-  for (const id of ['pedido', 'resultado', 'sair']) $(id).hidden = true;
+  for (const id of ['console', 'ir-console', 'sair']) $(id).hidden = true;
   $('aviso-entrada').textContent = aviso;
 }
 
@@ -65,12 +65,13 @@ function mostrarTetos(t: Tetos): void {
 
 async function triar(): Promise<void> {
   const resultado = $('resultado');
+  const vazio = resultado.querySelector('.vazio');
+  const alvo = () => el('p', 'alvo', el('span', '', campo('indicador').value.trim()));
   const botao = $('triar') as HTMLButtonElement;
   const desejado = { tetoUsdc: campo('teto').valueAsNumber, tempoS: campo('tempo').valueAsNumber };
   $('aviso-pedido').textContent = '';
   botao.disabled = true;
   botao.textContent = 'Triando';
-  resultado.hidden = false;
   resultado.setAttribute('aria-busy', 'true');
   let relogio: ReturnType<typeof setInterval> | undefined;
   try {
@@ -82,8 +83,13 @@ async function triar(): Promise<void> {
     const contar = () => {
       const passou = performance.now() - inicio;
       resultado.replaceChildren(
-        el('h2', '', 'Triando o alerta'),
-        reguaDeTempo(passou, tetos.tempoS * 1000),
+        alvo(),
+        el(
+          'div',
+          'perfil',
+          el('h2', '', 'Triando o alerta'),
+          reguaDeTempo(passou, tetos.tempoS * 1000),
+        ),
       );
     };
     contar();
@@ -95,20 +101,21 @@ async function triar(): Promise<void> {
       semCache: campo('sem-cache').checked,
     });
     clearInterval(relogio);
-    resultado.replaceChildren(...mostrarRecibo(recibo, ofertas));
+    const perfil = el('div', 'perfil', ...mostrarRecibo(recibo, ofertas));
+    resultado.replaceChildren(alvo(), perfil);
     resultado.scrollIntoView({ block: 'nearest' });
     const { extrato } = await api<{ extrato: EventoDoExtrato[] }>(
       'GET',
       `/tarefas/${recibo.tarefaId}`,
     );
-    resultado.append(mostrarExtrato(recibo.tarefaId, extrato));
+    perfil.append(mostrarExtrato(recibo.tarefaId, extrato));
   } catch (error) {
     clearInterval(relogio);
     if (error instanceof SessaoExpirada) {
       mostrarEntrada('Sua sessão terminou. Entre de novo para continuar.');
       return;
     }
-    if (!resultado.querySelector('.decisao')) resultado.hidden = true;
+    if (!resultado.querySelector('.decisao') && vazio) resultado.replaceChildren(vazio);
     $('aviso-pedido').textContent =
       `Não deu para concluir: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
@@ -144,8 +151,7 @@ async function iniciar(): Promise<void> {
     }
     mostrarTetos(await api<Tetos>('GET', '/config'));
     $('entrada').hidden = true;
-    $('pedido').hidden = false;
-    $('sair').hidden = false;
+    for (const id of ['console', 'ir-console', 'sair']) $(id).hidden = false;
   } catch (error) {
     mostrarEntrada(
       error instanceof SessaoExpirada

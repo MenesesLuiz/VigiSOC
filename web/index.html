@@ -5,88 +5,155 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self' %BUYER_API_URL% %SELLER_API_URL% %COGNITO_LOGIN_URL%; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'self' %BUYER_API_URL% %SELLER_API_URL% %COGNITO_LOGIN_URL%; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0e0b1a" />
     <title>VigiSOC: triagem de alertas</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/estilo.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <header class="topo">
-      <p class="marca">VigiSOC</p>
+      <a class="marca" href="#conteudo" aria-label="VigiSOC, início">VigiSOC</a>
+      <nav aria-label="Seções">
+        <a href="#catalogo">Catálogo</a>
+      </nav>
       <button id="sair" class="discreto" type="button" hidden>Sair</button>
     </header>
 
-    <main>
-      <section id="entrada" class="painel entrada" hidden>
-        <h1>Triagem de alertas com teto de gasto</h1>
-        <p>
-          O agente compra inteligência de ameaças só quando ela pode mudar a decisão. Ele recomenda;
-          quem decide é a sua equipe.
-        </p>
-        <p id="aviso-entrada" class="erro" role="alert"></p>
-        <button id="entrar" class="acao" type="button">Entrar</button>
-        <p class="nota">O acesso é só por convite.</p>
+    <main id="conteudo">
+      <section class="hero faixa" aria-labelledby="titulo">
+        <div class="hero-texto">
+          <h1 id="titulo">Só paga pelo dado que muda a decisão</h1>
+          <p class="lide">
+            O VigiSOC tria alertas de segurança. Consulta primeiro o que é grátis, compra
+            inteligência de ameaças por x402 quando ela pode mudar a recomendação e nunca passa do
+            teto de gasto. Ele recomenda; quem decide é a sua equipe.
+          </p>
+          <div id="entrada" class="entrada">
+            <p id="aviso-entrada" class="erro" role="alert"></p>
+            <button id="entrar" class="acao" type="button">Entrar</button>
+            <p class="nota">
+              O acesso é só por convite. Pagamentos em USDC de teste, na Base Sepolia.
+            </p>
+          </div>
+          <a id="ir-console" class="acao" href="#console" hidden>Triar um alerta</a>
+        </div>
+
+        <figure class="exemplo">
+          <p class="alvo"><span>cdn-atualiza.example</span></p>
+          <div class="perfil">
+            <div class="decisao bloquear">
+              <h2>Bloquear</h2>
+              <p class="decisao-dados">Prioridade alta, confiança de 94%</p>
+            </div>
+            <dl class="fichas">
+              <div>
+                <dt>Visto</dt>
+                <dd>Pela primeira vez hoje, no servidor de arquivos FS-02</dd>
+              </div>
+              <div>
+                <dt>Comprou</dt>
+                <dd>Veredito ao vivo, 0,03 USDC</dd>
+              </div>
+              <div>
+                <dt>Família</dt>
+                <dd>LoaderFicticio</dd>
+              </div>
+              <div>
+                <dt>Gasto</dt>
+                <dd>0,03 de 0,05 USDC, em 8,8 s</dd>
+              </div>
+            </dl>
+          </div>
+          <figcaption>
+            Resultado de um teste na AWS em 2026-12-14. Domínio e família de malware fictícios.
+          </figcaption>
+        </figure>
       </section>
 
-      <form id="pedido" class="painel" hidden>
-        <h1>Alerta</h1>
-        <label for="exemplo">Usar um alerta de exemplo</label>
-        <select id="exemplo">
-          <option value="">Escolha um exemplo</option>
-        </select>
+      <section id="console" class="console faixa" aria-labelledby="titulo-console" hidden>
+        <h2 id="titulo-console">Console de triagem</h2>
+        <div class="console-grade">
+          <form id="pedido" class="painel">
+            <label for="exemplo">Usar um alerta de exemplo</label>
+            <select id="exemplo">
+              <option value="">Escolha um exemplo</option>
+            </select>
 
-        <label for="indicador">Domínio ou IP</label>
-        <input id="indicador" required maxlength="253" autocomplete="off" spellcheck="false" />
+            <label for="indicador">Domínio ou IP</label>
+            <input
+              id="indicador"
+              class="dado"
+              required
+              maxlength="253"
+              autocomplete="off"
+              spellcheck="false"
+            />
 
-        <label for="descricao">O que aconteceu</label>
-        <textarea id="descricao" required maxlength="1000" rows="5"></textarea>
+            <label for="descricao">O que aconteceu</label>
+            <textarea id="descricao" required maxlength="1000" rows="5"></textarea>
 
-        <label for="vulnerabilidade">Vulnerabilidade citada (opcional)</label>
-        <input id="vulnerabilidade" maxlength="40" autocomplete="off" spellcheck="false" />
+            <label for="vulnerabilidade">Vulnerabilidade citada (opcional)</label>
+            <input
+              id="vulnerabilidade"
+              class="dado"
+              maxlength="40"
+              autocomplete="off"
+              spellcheck="false"
+            />
 
-        <details id="avancadas">
-          <summary>Opções avançadas <span id="tetos-em-vigor"></span></summary>
-          <div class="par">
-            <div>
-              <label for="teto">Teto de gasto (USDC)</label>
-              <input id="teto" type="number" min="0" max="1" step="0.01" required />
-            </div>
-            <div>
-              <label for="tempo">Teto de tempo (s)</label>
-              <input id="tempo" type="number" min="1" max="25" step="1" required />
-            </div>
-          </div>
-          <p class="nota">
-            Valem para esta tarefa e para as próximas. Teto de gasto zero desliga as compras. O
-            texto do alerta não muda nenhum dos dois.
-          </p>
-          <label class="marcar" for="sem-cache">
-            <input id="sem-cache" type="checkbox" />
-            Ignorar veredito já pago e consultar de novo
-          </label>
-        </details>
+            <details id="avancadas">
+              <summary>Opções avançadas <span id="tetos-em-vigor"></span></summary>
+              <div class="par">
+                <div>
+                  <label for="teto">Teto de gasto (USDC)</label>
+                  <input id="teto" type="number" min="0" max="1" step="0.01" required />
+                </div>
+                <div>
+                  <label for="tempo">Teto de tempo (s)</label>
+                  <input id="tempo" type="number" min="1" max="25" step="1" required />
+                </div>
+              </div>
+              <p class="nota">
+                Valem para esta tarefa e para as próximas. Teto de gasto zero desliga as compras. O
+                texto do alerta não muda nenhum dos dois.
+              </p>
+              <label class="marcar" for="sem-cache">
+                <input id="sem-cache" type="checkbox" />
+                Ignorar veredito já pago e consultar de novo
+              </label>
+            </details>
 
-        <p id="aviso-pedido" class="erro" role="alert"></p>
-        <button id="triar" class="acao" type="submit">Triar alerta</button>
-      </form>
+            <p id="aviso-pedido" class="erro" role="alert"></p>
+            <button id="triar" class="acao" type="submit">Triar alerta</button>
+          </form>
 
-      <div class="coluna">
-        <section
-          id="resultado"
-          class="painel"
-          aria-live="polite"
-          aria-busy="false"
-          hidden
-        ></section>
-        <section id="catalogo" class="painel" aria-labelledby="titulo-catalogo">
-          <h2 id="titulo-catalogo">O que o agente pode comprar</h2>
-          <p>Catálogo público do vendedor. Preços por consulta, em USDC de teste.</p>
-          <div id="ofertas"></div>
-        </section>
-      </div>
+          <section id="resultado" class="resultado" aria-live="polite" aria-busy="false">
+            <p class="vazio">
+              Escolha um exemplo ou descreva um alerta. O resultado aparece aqui, com cada compra e
+              o gasto contra o teto.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <section id="catalogo" class="faixa" aria-labelledby="titulo-catalogo">
+        <h2 id="titulo-catalogo">O que o agente pode comprar</h2>
+        <p class="lide">Catálogo público do fornecedor. Preço por consulta, em USDC de teste.</p>
+        <div id="ofertas"></div>
+      </section>
     </main>
+
+    <footer class="rodape">
+      <p>
+        VigiSOC, Desafio 2 da Compass UOL. Rede de teste Base Sepolia: nenhum dinheiro real é
+        movido. Dados de negócio fictícios.
+      </p>
+      <a href="https://github.com/MenesesLuiz/VigiSOC" rel="noreferrer">Código no GitHub</a>
+    </footer>
   </body>
 </html>
