@@ -126,6 +126,11 @@ async function triar(): Promise<void> {
   }
 }
 
+// Bars drawn to scale from the numbers in the page (inline styles are blocked by the CSP).
+for (const barra of document.querySelectorAll<HTMLElement>('[data-parte]')) {
+  barra.style.setProperty('--parte', barra.dataset.parte ?? '0');
+}
+
 $('entrar').addEventListener('click', () => void irParaLogin());
 $('sair').addEventListener('click', sair);
 $('pedido').addEventListener('submit', (e) => {
