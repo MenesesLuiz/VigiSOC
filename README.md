@@ -6,6 +6,8 @@ x402 v2 na Base Sepolia (USDC de teste), com a carteira do agente no AWS KMS.
 
 > Desafio 2 · Compass UOL · Agentic Payments com x402. Dados de negócio fictícios; nenhum dinheiro real.
 
+Slides da apresentação: [docs/apresentacao.pdf](docs/apresentacao.pdf).
+
 ## O problema
 
 O analista N1 de um SOC recebe centenas de alertas por dia e decide, para cada IP ou domínio:
