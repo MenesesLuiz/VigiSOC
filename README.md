@@ -1,5 +1,7 @@
 # VigiSOC
 
+🇺🇸 [Read in English](README.en.md)
+
 Agente de IA que tria alertas de segurança e **só paga por inteligência de ameaças quando ela pode
 mudar a decisão**, sem passar do orçamento nem do prazo definidos pela empresa. Os pagamentos usam
 x402 v2 na Base Sepolia (USDC de teste), com a carteira do agente no AWS KMS.
