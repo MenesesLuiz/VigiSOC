@@ -40,8 +40,6 @@ describe('motivoParaNaoAssinar', () => {
     ['a lower amount', { amount: '10000' }, /valor/],
     ['a malformed amount', { amount: '0.02' }, /valor/],
   ])('refuses %s', (_label, over, motivo) => {
-    expect(motivoParaNaoAssinar(req(over as Partial<PaymentRequirements>), esperado)).toMatch(
-      motivo,
-    );
+    expect(motivoParaNaoAssinar(req(over), esperado)).toMatch(motivo);
   });
 });
